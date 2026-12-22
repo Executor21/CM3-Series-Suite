@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.12 (2026-12-22)
+- **Patcher: Remove The Foreign Player Limit works now** (all three games, any build where the function is found). Before, only the default limit of 3 was changed (a byte taken from Nick+Co's cm3 exe), which did nothing for competitions that carry their own rule from the database. Now the function that turns a competition's rule bytes into the rule record (foreign / non-EU limit in the match squad) returns "no rule" at once (`pop ecx; pop esi; add esp,0x2c; ret 8` after the record is cleared), so the squad check, team selection and the competition screen never see a limit. Found by code pattern in 98/99 (0x319004), 99/00 (0x3b0184) and 00/01 (0x458944); the patched function checked in a CPU emulator (record type 0, stack balanced). Not run in a real game yet.
+
 ## 1.11 (2026-12-22)
 - **Modern Text**: the first letters of a text are no longer cut at the left edge (the clip is wider); letters such as ø, å, é are shown right on every Windows (the game's texts are Windows-1252, a Greek system showed ψ for ø); the text goes to the game's main window (the biggest visible window of the game), not to a small window that may open while a picture loads. `debug=1` under `[text]` in cm3text.ini writes cm3text.log (one line per picture update).
 

@@ -46,7 +46,7 @@ test('every feature can be built from the original and reads back as on', { skip
     const st = core.status(new Uint8Array(r.buf));
     assert.strictEqual(st.features.speed.value, 2500);
     for (const f of ['nocd', 'colours', 'registry']) assert.strictEqual(st.features[f].state, 'on', n + ' ' + f);
-    for (const f of ['idle', 'workPermits', 'foreignLimit']) assert.strictEqual(st.features[f].state, (n === 'cm3.exe' || f === 'foreignLimit' || f === 'idle') ? 'on' : 'unsupported', n + ' ' + f);
+    for (const f of ['idle', 'workPermits', 'foreignLimit']) assert.strictEqual(st.features[f].state, (n === "cm3.exe" || f === "foreignLimit" || f === "idle") ? 'on' : 'unsupported', n + ' ' + f);
     // applying again on the patched exe changes nothing
     const again = core.build(new Uint8Array(r.buf), { nocd: false, colours: true, registry: true });
     assert.ok(Buffer.from(r.buf).equals(again.buf));
@@ -104,3 +104,14 @@ test('tactics: 01/02 -> 99/00 -> 01/02 and the structure of a real 99/00 tactic'
     }
   });
 }
+
+test('foreign player limit: the rule function is found and patched in all three games', { skip }, () => {
+  for (const n of ['cm3.exe', 'cm9900.exe', 'cm0001.exe']) {
+    const u = load(n);
+    assert.strictEqual(core.status(u).features.foreignLimit.state, 'off', n);
+    const r = core.build(u, { foreignLimit: true });
+    assert.strictEqual(r.edits.filter(e => e.feature === 'foreignLimit').length, 1, n);
+    assert.strictEqual(core.status(r.buf).features.foreignLimit.state, 'on', n);
+    assert.ok(r.buf.includes(Buffer.from('595e83c42cc20800', 'hex')), n);
+  }
+});

@@ -6,7 +6,6 @@ const RESOLUTIONS = ['1024x576', '1024x600', '1024x768', '1152x864', '1280x720',
 
 const T = {
   en: {
-    foreignNote: 'Not in any community exe: the same function was found by its code pattern and the same byte changed, but it was not tried in the game.',
     pfTitle: 'Patch Files', pfDesc: 'Applies a patch file in the format of CM0102Patcher (one change per line: offset, old bytes, new bytes, in hex). Every old byte is checked first: if one does not match, nothing is written. A patch file can be taken out again. Changes made by this tool and by patch files do not get in each other\'s way.',
     pfApply: 'Apply Patch File…', pfUndo: 'Take Out Patch File…', pfScan: 'Scan For Changes…',
     pfAskApply: 'Apply %n?', pfAskUndo: 'Take out %n?', pfCounts: '%t changes in the file: %c can be written, %a are already in the exe.', pfCountsUndo: '%t changes in the file: %c can be taken out, %a are already back to the old bytes.',
@@ -36,7 +35,7 @@ const T = {
     idle_name: 'Idle Sensitivity', idle_desc: 'The game stops using a whole CPU core while it waits, and the + and - buttons (contracts, transfers) do not repeat too fast any more.',
     registry_name: 'Portable: Ignore The Registry Install Folder', registry_desc: 'The game works in its own folder and does not read where it was installed from the Windows registry. Use it for a game that was only copied.',
     workPermits_name: 'Remove Work Permits', workPermits_desc: 'Foreign players can sign for any club (as in Nick+Co\'s cm3 exe).',
-    foreignLimit_name: 'Remove The Foreign Player Limit', foreignLimit_desc: 'The limit of foreign players in a squad is removed (as in Nick+Co\'s cm3 exe).',
+    foreignLimit_name: 'Remove The Foreign Player Limit', foreignLimit_desc: 'The limit of foreign and non-EU players in a match squad is removed for every competition.',
     closeX_name: 'Close The Game With The X Button', closeX_desc: 'The X at the top right of the game window (and Alt+F4) closes the game, instead of the message "Please use the Exit Game option on the menubar". It closes at once and does not ask about saving: use Exit Game from the menu when you have something to keep.',
     folderTitle: 'Game Folder', folderDesc: 'The game remembers its folder in game.cfg and inside every saved game. If the folder was copied or renamed, shortlists (.pls), tactics and training cannot be saved or loaded. Here both are set to the real folder of the exe.',
     folderIs: 'Real Folder', folderCfg: 'game.cfg Says', folderCfgOk: 'Correct', folderCfgBad: 'Wrong', folderCfgNone: 'There is no game.cfg', folderSaves: 'Saved Games In This Folder',
@@ -59,7 +58,6 @@ const T = {
     err: 'Error',
   },
   el: {
-    foreignNote: 'Δεν υπάρχει σε κανένα exe της κοινότητας: η ίδια συνάρτηση βρέθηκε από το μοτίβο του κώδικα και αλλάζει το ίδιο byte, αλλά δεν δοκιμάστηκε στο παιχνίδι.',
     pfTitle: 'Αρχεία Patch', pfDesc: 'Εφαρμόζει ένα αρχείο patch στη μορφή του CM0102Patcher (μία αλλαγή ανά γραμμή: offset, παλιά bytes, νέα bytes, σε hex). Πρώτα ελέγχονται όλα τα παλιά bytes: αν ένα δεν ταιριάζει, δεν γράφεται τίποτα. Ένα αρχείο patch μπορεί να βγει πάλι. Οι αλλαγές του εργαλείου και των αρχείων patch δεν μπλέκονται μεταξύ τους.',
     pfApply: 'Εφαρμογή Αρχείου Patch…', pfUndo: 'Αφαίρεση Αρχείου Patch…', pfScan: 'Σάρωση Αλλαγών…',
     pfAskApply: 'Εφαρμογή του %n;', pfAskUndo: 'Αφαίρεση του %n;', pfCounts: '%t αλλαγές στο αρχείο: %c μπορούν να γραφτούν, %a υπάρχουν ήδη στο exe.', pfCountsUndo: '%t αλλαγές στο αρχείο: %c μπορούν να αφαιρεθούν, %a είναι ήδη στα παλιά bytes.',
@@ -89,7 +87,7 @@ const T = {
     idle_name: 'Idle Sensitivity', idle_desc: 'Το παιχνίδι δεν χρησιμοποιεί ολόκληρο πυρήνα του επεξεργαστή όταν περιμένει και τα κουμπιά + και - (συμβόλαια, μεταγραφές) δεν τρέχουν πια πολύ γρήγορα.',
     registry_name: 'Φορητό: Αγνόηση Φακέλου Εγκατάστασης Από Το Registry', registry_desc: 'Το παιχνίδι δουλεύει στον δικό του φάκελο και δεν διαβάζει από το registry των Windows πού εγκαταστάθηκε. Για παιχνίδι που απλώς αντιγράφηκε.',
     workPermits_name: 'Χωρίς Άδειες Εργασίας', workPermits_desc: 'Οι ξένοι παίκτες μπορούν να υπογράψουν σε οποιαδήποτε ομάδα (όπως στο exe του Nick+Co για το cm3).',
-    foreignLimit_name: 'Χωρίς Όριο Ξένων Παικτών', foreignLimit_desc: 'Φεύγει το όριο ξένων παικτών στην ομάδα (όπως στο exe του Nick+Co για το cm3).',
+    foreignLimit_name: 'Χωρίς Όριο Ξένων Παικτών', foreignLimit_desc: 'Φεύγει το όριο ξένων και μη-ΕΕ παικτών στην αποστολή αγώνα, για κάθε διοργάνωση.',
     closeX_name: 'Κλείσιμο Παιχνιδιού Με Το Κουμπί X', closeX_desc: 'Το X πάνω δεξιά στο παράθυρο (και το Alt+F4) κλείνει το παιχνίδι, αντί για το μήνυμα «Please use the Exit Game option on the menubar». Κλείνει αμέσως και δεν ρωτάει για αποθήκευση: χρησιμοποίησε το Exit Game από το μενού όταν έχεις κάτι να κρατήσεις.',
     folderTitle: 'Φάκελος Παιχνιδιού', folderDesc: 'Το παιχνίδι θυμάται τον φάκελό του στο game.cfg και μέσα σε κάθε saved game. Αν ο φάκελος αντιγράφηκε ή μετονομάστηκε, δεν μπορούν να αποθηκευτούν ή να φορτωθούν shortlists (.pls), τακτικές και προπονήσεις. Εδώ και τα δύο γίνονται ο πραγματικός φάκελος του exe.',
     folderIs: 'Πραγματικός Φάκελος', folderCfg: 'Το game.cfg Λέει', folderCfgOk: 'Σωστό', folderCfgBad: 'Λάθος', folderCfgNone: 'Δεν υπάρχει game.cfg', folderSaves: 'Saved Games Σε Αυτόν Τον Φάκελο',
@@ -227,7 +225,7 @@ function render() {
   if (g === '9899') {
     line('workPermits', t('workPermits_name'), t('workPermits_desc'), f.workPermits.state, cb('workPermits', f.workPermits.state), f.workPermits.state === 'unsupported' ? t('onlyBuild') : '');
   }
-  if (f.foreignLimit) line('foreignLimit', t('foreignLimit_name'), t('foreignLimit_desc'), f.foreignLimit.state, cb('foreignLimit', f.foreignLimit.state), f.foreignLimit.state === 'unsupported' ? t('onlyBuild') : (g === '9899' ? '' : t('foreignNote')));
+  if (f.foreignLimit) line('foreignLimit', t('foreignLimit_name'), t('foreignLimit_desc'), f.foreignLimit.state, cb('foreignLimit', f.foreignLimit.state), f.foreignLimit.state === 'unsupported' ? t('onlyBuild') : '');
   opts.innerHTML = html.join('');
   $('btnApply').disabled = BUSY;
   $('btnRestore').disabled = BUSY || !ST.hasBackup;

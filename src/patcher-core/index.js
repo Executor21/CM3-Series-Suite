@@ -8,6 +8,7 @@ const closex = require('./closex');
 const resolution = require('./resolution');
 const modernText = require('./modernText');
 const subs = require('./subs');
+const foreignlimit = require('./foreignlimit');
 
 const FEATURES = ['speed', 'colours', 'idle', 'nocd', 'registry', 'workPermits', 'foreignLimit', 'closeX', 'subs', 'resolution', 'modernText'];
 
@@ -28,7 +29,7 @@ function editsOf(feature, buf, info, want) {
     case 'nocd': { const p = nocd.planNoCd(buf, game); return p.edits.length ? p : { edits: [], error: 'The CD check was not found in this exe.' }; }
     case 'registry': { const e = nocd.planRegistry(buf); return e.length ? { edits: e } : { edits: [], error: 'The registry text was not found.' }; }
     case 'workPermits': return build && build.workPermits ? { edits: byteEdit(buf, build.workPermits, 'work permits off') } : { edits: [], error: 'Only known for the original cm3.exe.' };
-    case 'foreignLimit': return build && build.foreignLimit ? { edits: byteEdit(buf, build.foreignLimit, 'foreign player limit off') } : { edits: [], error: 'Only known for the original cm3.exe.' };
+    case 'foreignLimit': return foreignlimit.plan(buf);
     case 'closeX': return closex.plan(buf);
     case 'subs': return game.id === '9899' ? subs.plan(buf, want) : { edits: [], error: 'Only for CM 98/99.' };
     default: return { edits: [], error: 'Unknown feature' };
