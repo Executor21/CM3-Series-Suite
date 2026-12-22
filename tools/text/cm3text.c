@@ -88,6 +88,7 @@ static int g_off;                /* switched off (error or not 16 bit) */
 static int g_busy;
 static int g_hooked;
 static int g_debug;
+static int g_gameSpacing;      /* 1: every letter at the game's own pen position (ini: spacing=game) */
 static int g_quality = ANTIALIASED_QUALITY;
 static WCHAR g_face[LF_FACESIZE] = { 'A', 'r', 'i', 'a', 'l', 0 };
 static DWORD g_rm, g_gm, g_bmask;   /* pixel format of the surface */
@@ -118,6 +119,7 @@ static void ReadIni(void) {
     MultiByteToWideChar(CP_ACP, 0, face, -1, g_face, LF_FACESIZE);
   g_quality = GetPrivateProfileIntA("text", "cleartype", 0, path) ? CLEARTYPE_QUALITY : ANTIALIASED_QUALITY;
   g_debug = GetPrivateProfileIntA("text", "debug", 0, path);
+  g_gameSpacing = GetPrivateProfileIntA("text", "gamespacing", 0, path);
   if (!GetPrivateProfileIntA("text", "enabled", 1, path)) g_off = 1;
 }
 
@@ -399,7 +401,14 @@ static void DrawItemsDC(HDC dc, int ox, int oy, int dw, int dh, const RECT* sr) 
                     ox + (int)floor((it->r.right + 1 - srcL) * sx + 0.5), oy + (int)floor((it->r.bottom + 1 - srcT) * sy + 0.5) };
       int x = ox + (int)floor((startPen - srcL) * sx + 0.5);
       int base = oy + (int)floor((it->y + g_bm[it->font].capBottom + 1 - srcT) * sy + 0.5);
-      ExtTextOutW(dc, x, base, ETO_CLIPPED, &clip, ws, n, dx);
+      /* The game's letters are spaced wider (and unevenly) than a TrueType font: the text keeps its start, the font's own spacing is used,
+       * and only a text that would come out wider than the game's is squeezed to the game's letter positions. */
+      const INT* useDx = dx;
+      if (!g_gameSpacing) {
+        SIZE sz; int gameW = (int)floor((it->pen[it->len] - startPen) * sx + 0.5);
+        if (GetTextExtentPoint32W(dc, ws, n, &sz) && sz.cx <= gameW) useDx = NULL;
+      }
+      ExtTextOutW(dc, x, base, ETO_CLIPPED, &clip, ws, n, useDx);
     }
     SelectObject(dc, old);
   }
