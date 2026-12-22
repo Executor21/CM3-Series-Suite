@@ -1,6 +1,6 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
-let LANG = 'en', EXE = null, ST = null, BUSY = false;
+let LANG = 'en', EXE = null, ST = null, BUSY = false, LAST_RES = '';
 
 const T = {
   en: {
@@ -24,6 +24,11 @@ const T = {
     spNormal: 'Normal', spMax: 'Maximum',
     nocd_name: 'No-CD', nocd_desc: 'The game starts without the CD. The "CD Not Required" messages are removed too. (Needs the game files in the game folder, no CD or image.)',
     colours_name: 'Coloured Attributes', colours_desc: 'Player attributes on the player screen get a colour by their value, from pale (low) to yellow, orange and red (high).',
+    res_name: 'Resolution (Experimental)', res_desc: 'Shows the game bigger than 800x600, in a window or full screen, with the picture stretched and the mouse working as before (the shape stays 4:3, black bars when the screen has another shape). In a window the size must fit on the screen. Type WIDTHxHEIGHT or pick one.',
+    res_note: 'New and not tested in the game yet: tell the author what you see. If the game does not start, press Restore Original.', res_bad: 'The resolution must be like 1280x960: at least 640x480 and at most 7680x7680.',
+    fonts_name: 'Sharper Text (Fonts)', fonts_desc: 'The letters of the game are soft because they were drawn for 800x600. This makes their edges harder for a bigger picture. Changes the 7 font files in the Data folder next to the exe (the originals are kept as .orig and can be put back).', fonts_keep: 'Leave As It Is', fonts_off: 'Off (Original Fonts)', fonts_medium: 'Medium', fonts_strong: 'Strong',
+    idle99_desc: 'The + and - buttons (contracts, transfers) and the scroll arrows do not repeat too fast any more. (In 98/99 and 00/01 this patch also stops the game from using a whole CPU core while it waits; in 99/00 it does not.)',
+    idle99_note: 'In 99/00 this only fixes the + and - buttons and the scroll arrows that repeat far too fast (the game is not told to use less processor time).',
     idle_name: 'Idle Sensitivity', idle_desc: 'The game stops using a whole CPU core while it waits, and the + and - buttons (contracts, transfers) do not repeat too fast any more.',
     registry_name: 'Portable: Ignore The Registry Install Folder', registry_desc: 'The game works in its own folder and does not read where it was installed from the Windows registry. Use it for a game that was only copied.',
     workPermits_name: 'Remove Work Permits', workPermits_desc: 'Foreign players can sign for any club (as in Nick+Co\'s cm3 exe).',
@@ -70,6 +75,11 @@ const T = {
     spNormal: 'Κανονική', spMax: 'Μέγιστη',
     nocd_name: 'Χωρίς CD (No-CD)', nocd_desc: 'Το παιχνίδι ξεκινά χωρίς CD. Φεύγουν και τα μηνύματα «CD Not Required». (Θέλει τα αρχεία του παιχνιδιού στον φάκελο, όχι CD ή image.)',
     colours_name: 'Χρωματιστά Attributes', colours_desc: 'Τα attributes των παικτών στην οθόνη του παίκτη παίρνουν χρώμα ανάλογα με την τιμή, από ωχρό (χαμηλό) σε κίτρινο, πορτοκαλί και κόκκινο (υψηλό).',
+    res_name: 'Ανάλυση (Πειραματικό)', res_desc: 'Δείχνει το παιχνίδι μεγαλύτερο από 800x600, σε παράθυρο ή σε full screen, με τεντωμένη εικόνα και ποντίκι που δουλεύει όπως πριν (το σχήμα μένει 4:3, μαύρες γραμμές όταν η οθόνη έχει άλλο σχήμα). Στο παράθυρο το μέγεθος πρέπει να χωράει στην οθόνη. Γράψε ΠΛΑΤΟΣxΥΨΟΣ ή διάλεξε.',
+    res_note: 'Καινούργιο και δεν έχει δοκιμαστεί ακόμα στο παιχνίδι: πες στον δημιουργό τι βλέπεις. Αν το παιχνίδι δεν ξεκινά, πάτα Επαναφορά Αρχικού.', res_bad: 'Η ανάλυση πρέπει να είναι σαν 1280x960: τουλάχιστον 640x480 και το πολύ 7680x7680.',
+    fonts_name: 'Πιο Καθαρά Γράμματα (Fonts)', fonts_desc: 'Τα γράμματα του παιχνιδιού είναι μαλακά γιατί σχεδιάστηκαν για 800x600. Εδώ οι άκρες τους γίνονται πιο σκληρές για μεγαλύτερη εικόνα. Αλλάζει τα 7 αρχεία γραμματοσειράς στον φάκελο Data δίπλα στο exe (τα αρχικά μένουν ως .orig και μπορούν να επιστρέψουν).', fonts_keep: 'Όπως Είναι', fonts_off: 'Κλειστό (Αρχικά Fonts)', fonts_medium: 'Μέτρια', fonts_strong: 'Δυνατά',
+    idle99_desc: 'Τα κουμπιά + και - (συμβόλαια, μεταγραφές) και τα βέλη scroll δεν τρέχουν πια πολύ γρήγορα. (Στα 98/99 και 00/01 αυτό το patch κάνει και το παιχνίδι να μη χρησιμοποιεί ολόκληρο πυρήνα επεξεργαστή όταν περιμένει· στο 99/00 όχι.)',
+    idle99_note: 'Στο 99/00 διορθώνει μόνο τα κουμπιά + και - και τα βέλη scroll που τρέχουν πολύ γρήγορα (το παιχνίδι δεν ειδοποιείται να χρησιμοποιεί λιγότερο επεξεργαστή).',
     idle_name: 'Idle Sensitivity', idle_desc: 'Το παιχνίδι δεν χρησιμοποιεί ολόκληρο πυρήνα του επεξεργαστή όταν περιμένει και τα κουμπιά + και - (συμβόλαια, μεταγραφές) δεν τρέχουν πια πολύ γρήγορα.',
     registry_name: 'Φορητό: Αγνόηση Φακέλου Εγκατάστασης Από Το Registry', registry_desc: 'Το παιχνίδι δουλεύει στον δικό του φάκελο και δεν διαβάζει από το registry των Windows πού εγκαταστάθηκε. Για παιχνίδι που απλώς αντιγράφηκε.',
     workPermits_name: 'Χωρίς Άδειες Εργασίας', workPermits_desc: 'Οι ξένοι παίκτες μπορούν να υπογράψουν σε οποιαδήποτε ομάδα (όπως στο exe του Nick+Co για το cm3).',
@@ -173,8 +183,22 @@ function render() {
   if (!(f.speed.state === 'unsupported' && ST.knownBuild)) html.push('<div class="opt' + (f.speed.state === 'unsupported' ? ' disabled' : '') + '"><div></div><div class="name">' + esc(t('sp_name')) + sel + '</div><div class="desc">' + esc(t('sp_desc')) + '</div></div>');
   line('colours', t('colours_name'), t('colours_desc'), f.colours.state, cb('colours', f.colours.state),
     f.colours.state === 'unsupported' ? t('onlyBuild') : (g === '9900' ? t('unsureNote') : (f.colours.state === 'on' && !canOff ? t('lockedOn') : '')));
-  line('idle', t('idle_name'), t('idle_desc'), f.idle.state, cb('idle', f.idle.state),
-    f.idle.state === 'unsupported' ? (g === '9899' ? t('onlyBuild') : (g === '9900' ? 'Not known for 99/00 yet.' : 'Not known for this build of 00/01 yet.')) : (f.idle.state === 'on' && !canOff ? t('lockedOn') : ''));
+  line('idle', t('idle_name'), g === '9900' ? t('idle99_desc') : t('idle_desc'), f.idle.state, cb('idle', f.idle.state),
+    f.idle.state === 'unsupported' ? (g === '9899' ? t('onlyBuild') : (g === '9900' ? 'Only for the original cm9900.exe.' : 'Not known for this build of 00/01 yet.')) : (f.idle.state === 'on' && !canOff ? t('lockedOn') : (g === '9900' ? t('idle99_note') : '')));
+  // resolution (own code; the exe gets an extra section)
+  if (f.resolution && f.resolution.state !== 'unsupported') {
+    const on = f.resolution.state === 'on', locked = on && !canOff;
+    const val = on ? f.resolution.width + 'x' + f.resolution.height : (LAST_RES || '1280x960');
+    const presets = ['1024x768', '1280x960', '1600x1200', '1920x1440', '1280x720', '1366x768', '1920x1080', '2560x1440'];
+    html.push('<div class="opt"><div><input type="checkbox" id="f_resOn"' + (on ? ' checked' : '') + (locked ? ' disabled' : '') + '></div><div class="name">' + esc(t('res_name')) + pill(on ? 'on' : 'off') +
+      ' <input id="f_res" list="resList" value="' + esc(val) + '" size="11"' + (locked ? ' disabled' : '') + '><datalist id="resList">' + presets.map((x) => '<option value="' + x + '">').join('') + '</datalist></div>' +
+      '<div class="desc">' + esc(t('res_desc')) + '</div><div class="tagline warn">' + esc(locked ? t('lockedOn') : t('res_note')) + '</div></div>');
+  }
+  // sharper text (the font files next to the exe)
+  if (ST.fonts && ST.fonts.available) {
+    const sel2 = '<select id="f_fonts"><option value="">' + esc(t('fonts_keep')) + '</option>' + [['off', 'fonts_off'], ['medium', 'fonts_medium'], ['strong', 'fonts_strong']].map(([v, k]) => '<option value="' + v + '">' + esc(t(k)) + '</option>').join('') + '</select>';
+    html.push('<div class="opt"><div></div><div class="name">' + esc(t('fonts_name')) + pill(ST.fonts.sharpened ? 'on' : 'off') + sel2 + '</div><div class="desc">' + esc(t('fonts_desc')) + '</div></div>');
+  }
   line('registry', t('registry_name'), t('registry_desc'), f.registry.state, cb('registry', f.registry.state), f.registry.state === 'on' && !canOff ? t('lockedOn') : '');
   line('closeX', t('closeX_name'), t('closeX_desc'), f.closeX.state, cb('closeX', f.closeX.state), f.closeX.state === 'on' && !canOff ? t('lockedOn') : (f.closeX.state === 'unsupported' ? t('onlyBuild') : t('notTested')));
   if (g === '9899') {
@@ -236,6 +260,14 @@ function readWant() {
   }
   const sp = $('f_speed');
   w.speed = sp ? Number(sp.value) : null;
+  const ro = $('f_resOn'), rt = $('f_res');
+  if (rt) LAST_RES = rt.value;
+  if (ro && ro.checked && rt) {
+    const m = /^\s*(\d+)\s*[x×*]\s*(\d+)\s*$/i.exec(rt.value);
+    w.resolution = m ? { width: Number(m[1]), height: Number(m[2]) } : { bad: true };
+  } else w.resolution = null;
+  const fo = $('f_fonts');
+  w.fonts = fo ? fo.value : '';
   return w;
 }
 
@@ -251,6 +283,7 @@ async function load(exe) {
 async function apply() {
   if (!EXE || !ST || !ST.ok) return;
   const want = readWant();   // before render() rebuilds the check boxes
+  if (want.resolution && (want.resolution.bad || want.resolution.width < 640 || want.resolution.height < 480 || want.resolution.width > 7680 || want.resolution.height > 7680)) { setStatus('<span class="err">' + esc(t('res_bad')) + '</span>'); return; }
   BUSY = true; render(); setStatus(esc(t('applying')));
   const r = await window.api.apply(EXE, want);
   BUSY = false;

@@ -9,6 +9,7 @@ const path = require('path');
 const data = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'patcher-data', name), 'utf8'));
 
 function plan(buf, build) {
+  if (build && build.idle99) return require('./idle99').plan(buf, build.idle99);
   if (build && build.idle01) return require('./idle01').plan(buf, build.idle01);
   if (!build || !build.idle) return { edits: [], error: 'Idle Sensitivity is only known for the original cm3.exe 3.04e (98/99).' };
   const list = data(build.idle).map(e => ({ off: e.off, old: Buffer.from(e.old, 'hex'), nw: Buffer.from(e.new, 'hex'), label: 'idle sensitivity' }));

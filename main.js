@@ -256,6 +256,7 @@ ipcMain.handle('choose-dir', async (e, initial) => {
 
 // ---------------------------------------------------------------- Patcher + Tactics: the exe and its backup
 const patchfile = require('./src/patcher-core/patchfile');
+const fonts = require('./src/patcher-core/fonts');
 const backupPath = (exe) => exe + '.original.bak';
 const customPath = (exe) => exe + '.patchfiles.json';
 const readCustom = (exe) => { try { return JSON.parse(fs.readFileSync(customPath(exe), 'utf8')); } catch (e) { return []; } };
@@ -272,7 +273,7 @@ function describe(exe) {
   if (!st) return { ok: false, error: 'notGame' };
   const base = findBase(exe, buf);
   return { ok: true, path: exe, size: buf.length, md5: st.md5, game: { id: st.game.id, name: st.game.name, short: st.game.short },
-    knownBuild: !!st.build, original: st.original, hasBase: !!base, hasBackup: fs.existsSync(backupPath(exe)), features: st.features };
+    knownBuild: !!st.build, original: st.original, hasBase: !!base, hasBackup: fs.existsSync(backupPath(exe)), features: st.features, fonts: fonts.status(exe) };
 }
 ipcMain.handle('exe:choose', async (e) => {
   const s = readSettings();
@@ -312,7 +313,7 @@ ipcMain.handle('exe:openFolder', (_e, exe) => { if (exe) shell.showItemInFolder(
 ipcMain.handle('exe:apply', (_e, exe, want) => {
   try {
     const cur = readExe(exe), base = findBase(exe, cur), src = base ? base.buf : cur, sel = {};
-    for (const f of core.FEATURES) sel[f] = f === 'speed' ? (want.speed && want.speed !== 10000 ? want.speed : null) : !!want[f];
+    for (const f of core.FEATURES) sel[f] = f === 'speed' ? (want.speed && want.speed !== 10000 ? want.speed : null) : f === 'resolution' ? (want.resolution || null) : !!want[f];
     if (!base) {
       const st = core.status(cur);
       for (const f of core.FEATURES) if (f !== 'speed' && st.features[f].state === 'on') sel[f] = false;
@@ -328,6 +329,7 @@ ipcMain.handle('exe:apply', (_e, exe, want) => {
     if (lost.length) { writeCustom(exe, kept); for (const n of lost) r.notes.push({ feature: 'patch file ' + n, error: 'could not be put in again after the change (its old bytes are not there any more), so it was taken off the list' }); }
     if (!fs.existsSync(bp)) fs.copyFileSync(exe, bp);
     fs.writeFileSync(exe, r.buf);
+    if (want.fonts) { try { fonts.apply(exe, want.fonts); } catch (err) { r.notes.push({ feature: 'fonts', error: friendly(err) }); } }
     // the game must know its own folder: game.cfg is corrected at the same time (its old copy is kept as game.cfg.bak)
     let cfgFixed = false;
     try { const fi = folderInfo(exe); if (fi.cfgExists && !fi.cfgOk && !fi.badFolder) cfgFixed = writeCfg(exe); } catch (err) { /* ignore */ }
@@ -396,7 +398,7 @@ ipcMain.handle('patch:scan', async (e, exe, save) => {
     let ref = base.buf, explained = false;
     try {
       const sel = {};
-      for (const f of core.FEATURES) { const ft = st.features[f]; if (ft && ft.state === 'on') sel[f] = f === 'speed' ? ft.value : true; }
+      for (const f of core.FEATURES) { const ft = st.features[f]; if (ft && ft.state === 'on') sel[f] = f === 'speed' ? ft.value : f === 'resolution' ? { width: ft.width, height: ft.height } : true; }
       if (sel.speed === 10000) delete sel.speed;
       ref = new Uint8Array(core.build(base.buf, sel).buf); explained = true;
     } catch (err) { ref = base.buf; }

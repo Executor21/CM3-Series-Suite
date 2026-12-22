@@ -29,6 +29,8 @@ const games = [
       colour: { at: 0x362f7d, global: 0x922bec, cave: 0x42ef56 },
       // the same function as in 98/99 (same bytes around it, found by pattern search); not in any community exe
       foreignLimit: { off: 0x375a35, old: 0x05, nw: 0x01 },
+      // + / - and scroll repeat fix (own code, not in a community exe): free bytes at the end of .text and the game's own WaitForSingleObject import
+      idle99: { cave: 0x42e500, wfso: 0x82f0dc },
     }],
   },
   {
@@ -49,9 +51,11 @@ const asBuffer = (u8) => Buffer.from(u8.buffer, u8.byteOffset, u8.length);
 // { game, build } ; build is the known original build (by size) or null for another build of the same game.
 function identify(buf) {
   const b = asBuffer(buf);
+  const res = require('./resolution').read(b);
+  const size = res && res.originalSize ? res.originalSize : b.length;   // a resolution patch adds a section: the size of the exe before it counts
   for (const g of games) {
     if (b.indexOf(g.cdText) < 0) continue;
-    const build = g.builds.find(x => x.size === b.length) || null;
+    const build = g.builds.find(x => x.size === size) || null;
     return { game: g, build };
   }
   return null;

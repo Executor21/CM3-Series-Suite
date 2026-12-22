@@ -46,7 +46,7 @@ test('every feature can be built from the original and reads back as on', { skip
     const st = core.status(new Uint8Array(r.buf));
     assert.strictEqual(st.features.speed.value, 2500);
     for (const f of ['nocd', 'colours', 'registry']) assert.strictEqual(st.features[f].state, 'on', n + ' ' + f);
-    for (const f of ['idle', 'workPermits', 'foreignLimit']) assert.strictEqual(st.features[f].state, (n === 'cm3.exe' || f === 'foreignLimit' || (n === 'cm0001.exe' && f === 'idle')) ? 'on' : 'unsupported', n + ' ' + f);
+    for (const f of ['idle', 'workPermits', 'foreignLimit']) assert.strictEqual(st.features[f].state, (n === 'cm3.exe' || f === 'foreignLimit' || f === 'idle') ? 'on' : 'unsupported', n + ' ' + f);
     // applying again on the patched exe changes nothing
     const again = core.build(new Uint8Array(r.buf), { nocd: false, colours: true, registry: true });
     assert.ok(Buffer.from(r.buf).equals(again.buf));

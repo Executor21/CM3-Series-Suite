@@ -5,8 +5,9 @@ const colours = require('./colours');
 const idle = require('./idle');
 const nocd = require('./nocd');
 const closex = require('./closex');
+const resolution = require('./resolution');
 
-const FEATURES = ['speed', 'colours', 'idle', 'nocd', 'registry', 'workPermits', 'foreignLimit', 'closeX'];
+const FEATURES = ['speed', 'colours', 'idle', 'nocd', 'registry', 'workPermits', 'foreignLimit', 'closeX', 'resolution'];
 
 const same = (buf, e) => buf.subarray(e.off, e.off + e.nw.length).equals(e.nw);
 const was = (buf, e) => buf.subarray(e.off, e.off + e.old.length).equals(e.old);
@@ -33,6 +34,12 @@ function editsOf(feature, buf, info, want) {
 
 // state of one feature in this exe: 'on', 'off', 'partial', 'unsupported'
 function stateOf(feature, buf, info) {
+  if (feature === 'resolution') {
+    const r = resolution.read(buf);
+    if (r) return { state: 'on', width: r.width, height: r.height };
+    const l = resolution.locate(buf);
+    return l.error ? { state: 'unsupported', note: l.error } : { state: 'off' };
+  }
   if (feature === 'speed') {
     const v = speed.read(buf);
     return v == null ? { state: 'unsupported', note: 'The speed code was not found.' } : { state: 'on', value: v };
@@ -68,9 +75,10 @@ function build(u8, want) {
   const src = asBuffer(u8);
   const info = identify(src);
   if (!info) throw new Error('This is not a Championship Manager 98/99, 99/00 or 00/01 exe.');
-  const buf = Buffer.from(src);
+  let buf = Buffer.from(src);
   const edits = [], notes = [];
   for (const f of FEATURES) {
+    if (f === 'resolution') continue;
     const w = want[f];
     if (w === undefined || w === null || w === false) continue;
     const p = editsOf(f, buf, info, w);
@@ -82,6 +90,12 @@ function build(u8, want) {
       e.nw.copy(buf, e.off);
       edits.push({ feature: f, off: e.off, old: e.old, nw: e.nw, label: e.label });
     }
+  }
+  // the resolution adds a section to the exe, so it comes last (on top of all the other changes)
+  const rw = want.resolution;
+  if (rw && rw.width && rw.height) {
+    try { const r = resolution.apply(buf, rw.width, rw.height); buf = r.buf; edits.push({ feature: 'resolution', off: r.hooks.win1, old: Buffer.alloc(0), nw: Buffer.alloc(0), label: `resolution ${rw.width}x${rw.height}` }); }
+    catch (e) { notes.push({ feature: 'resolution', error: e.message }); }
   }
   return { buf, edits, notes, info };
 }

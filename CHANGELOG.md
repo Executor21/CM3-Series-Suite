@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5 (2026-12-22)
+- **Patcher: Resolution (Experimental)** for all three games (98/99, 99/00, 00/01): the game runs in a bigger window or full screen. The 800x600 picture is stretched with DirectDraw (4:3 kept, black bars on other screen shapes), the window or the display mode gets the chosen size, and the mouse position is mapped back. Own code: a new section `.cm3res` is added to the exe and nine places in the game's window and drawing code jump to it; the places are found by their bytes (the three games share that code). **Not tested in the games**: the new code was checked in a CPU emulator (mouse mapping, window blit, full screen blit, window and display mode hooks, on all three games and several resolutions), but not run in a real game. Press Restore Original if the game does not start.
+- **Patcher: Sharper Text (Fonts)**: makes the edges of the game's 7 font files harder for a bigger picture (the originals are kept as `.orig`; Off puts them back). The fonts are identical in the three games.
+- **Patcher: Idle Sensitivity for 99/00**: the + and - buttons and the scroll arrows do not repeat too fast any more (the game waits a few milliseconds per message-loop pass while the left mouse button is held). In 99/00 it does not make the game use less processor time (98/99 and 00/01 get that from the community patch).
+- The patcher keeps recognising the game after a resolution patch (the exe size changes), and all other patches stay switchable.
+- Credits: the idea of stretching the picture and the list of places to change come from CM3 Utils by Scottapotamus (https://github.com/scottapotamus/CM3_Patcher), which is for 98/99 only. No code of that project is used; everything here was written from scratch and checked on all three games.
+
 ## 1.4 (2026-12-22)
 - **The app is now called CM3 Series Suite** (it was CM3 Suite): window titles, About, the exe and zip names, the version info and the GitHub repository (CM3-Series-Suite). The settings of 1.3 and older (language, themes, folders) are taken over from `%APPDATA%\CM3 Suite` the first time 1.4 starts.
 - **Save Game Editor, Clubs: Stadium** - the name, the capacity and the seated capacity of the club's stadium can be changed (`stadium.dat`, 78 byte records, the same in all three games; checked on Old Trafford, Highbury and others). A stadium that several clubs use changes for all of them.
