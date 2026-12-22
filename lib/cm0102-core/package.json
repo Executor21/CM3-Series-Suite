@@ -1,0 +1,6 @@
+{
+ "name": "cm0102-core",
+ "version": "0.2.0",
+ "main": "dist/src/index.js",
+ "license": "MIT"
+}

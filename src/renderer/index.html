@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; script-src 'self'">
+<title>CM3 Series Suite - Scout</title>
+<link rel="stylesheet" href="styles.css">
+<script src="theme-init.js"></script>
+</head>
+<body>
+<div id="toolbar">
+  <button id="tbOpen" title="Open a saved game (Ctrl+O)"><svg viewBox="0 0 24 24"><path fill="#e8b832" stroke="#8a6b10" d="M2.5 6.5h7l2 2h9v10h-18z"/><path fill="#f6d869" stroke="#8a6b10" d="M2.5 18.5l3-8h17l-3 8z"/></svg></button>
+  <button id="tbSave" title="Save the scout list (Ctrl+S)" disabled><svg viewBox="0 0 24 24"><path fill="#4b5a73" stroke="#232c3b" d="M3.5 3.5h14l3 3v14h-17z"/><rect x="7" y="3.5" width="9" height="6" fill="#dfe6f2"/><rect x="7" y="13" width="10" height="7.5" fill="#f4f4f4"/></svg></button>
+  <span class="sep"></span>
+  <button id="tbPSearch" title="Player search (Ctrl+F)" disabled><svg viewBox="0 0 24 24"><g fill="#4a5a76" stroke="#222"><rect x="3" y="9" width="7" height="9" rx="1.5"/><rect x="13" y="9" width="7" height="9" rx="1.5"/><rect x="5" y="5" width="3" height="5"/><rect x="15" y="5" width="3" height="5"/><rect x="9" y="11" width="6" height="3"/></g></svg><span class="badge">P</span></button>
+  <button id="tbTSearch" title="Team search (Ctrl+T)" disabled><svg viewBox="0 0 24 24"><g fill="#4a5a76" stroke="#222"><rect x="3" y="9" width="7" height="9" rx="1.5"/><rect x="13" y="9" width="7" height="9" rx="1.5"/><rect x="5" y="5" width="3" height="5"/><rect x="15" y="5" width="3" height="5"/><rect x="9" y="11" width="6" height="3"/></g></svg><span class="badge">T</span></button>
+  <span class="sep"></span>
+  <button id="tbShort" title="Shortlist (Ctrl+L)" disabled><svg viewBox="0 0 24 24"><path fill="#f5c518" stroke="#a67c00" stroke-linejoin="round" d="M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></svg></button>
+</div>
+<div id="tabbar" hidden></div>
+<div id="grid" tabindex="0">
+  <div id="gridScroll">
+    <div id="gridHeader"></div>
+    <div id="gridBody"><div id="gridRows"></div></div>
+  </div>
+</div>
+<div id="status">
+  <div id="stLeft" class="panel"></div>
+  <div id="stMid" class="panel"><span id="stMidText"></span><div id="gauge" hidden><div id="gaugeBar"></div></div></div>
+  <div id="stRight" class="panel"></div>
+</div>
+<div id="dialogHost"></div>
+<script src="core.bundle.js"></script>
+<script src="../shared/i18n.js"></script>
+<script src="i18n-scout.js"></script>
+<script src="titlecase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
