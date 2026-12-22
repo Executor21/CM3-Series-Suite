@@ -54,21 +54,14 @@ test('button repeat fix in 99/00 goes in and out', { skip }, () => {
   assert.ok(core.build(src, {}).buf.equals(Buffer.from(src)));
 });
 
-const savesDir = process.env.CM3SUITE_SAVES;
-test('fonts: all seven fonts of all three games convert and keep their size', { skip: !savesDir }, () => {
-  for (const g of ['98-99', '99-00', '00-01']) for (const f of fonts.FILES) {
-    const b = fs.readFileSync(path.join(savesDir, g, 'Data', f));
-    for (const s of ['medium', 'strong']) assert.strictEqual(fonts.convert(b, s).length, b.length);
-  }
-});
-test('fonts: apply and take out again', { skip: !savesDir }, () => {
+test('fonts: originals of version 1.5 are put back', () => {
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'fonts-'));
   fs.mkdirSync(path.join(tmp, 'Data'));
-  for (const f of fonts.FILES) fs.copyFileSync(path.join(savesDir, '99-00', 'Data', f), path.join(tmp, 'Data', f));
   const exe = path.join(tmp, 'cm9900.exe');
-  fonts.apply(exe, 'medium'); assert.ok(fonts.status(exe).sharpened);
-  assert.ok(!fs.readFileSync(path.join(tmp, 'Data', 'arial_14.fnt')).equals(fs.readFileSync(path.join(savesDir, '99-00', 'Data', 'arial_14.fnt'))));
-  fonts.apply(exe, 'strong'); fonts.apply(exe, 'off');
   assert.ok(!fonts.status(exe).sharpened);
-  for (const f of fonts.FILES) assert.ok(fs.readFileSync(path.join(tmp, 'Data', f)).equals(fs.readFileSync(path.join(savesDir, '99-00', 'Data', f))));
+  for (const f of fonts.FILES) { fs.writeFileSync(path.join(tmp, 'Data', f), 'new'); fs.writeFileSync(path.join(tmp, 'Data', f + '.orig'), 'old'); }
+  assert.ok(fonts.status(exe).sharpened);
+  fonts.restore(exe);
+  assert.ok(!fonts.status(exe).sharpened);
+  for (const f of fonts.FILES) assert.strictEqual(fs.readFileSync(path.join(tmp, 'Data', f), 'utf8'), 'old');
 });

@@ -9,7 +9,6 @@
  *  - and maps the mouse position back to 800x600.
  * The new code lives in an extra section ".cm3res" that is added to the exe; eight places in the game's code jump to it.
  * The places are found by their bytes (the window code of all three games is the same, only the addresses differ).
- * Not tested in the games (the author has no Windows): this is an experimental patch.
  */
 const caves = require('./resolutionCaves.json');
 

@@ -7,4 +7,4 @@
   window `Blt`, the full screen `BltFast` -> `Blt` call and the small hooks are checked against the formulas on all three games.
   Create the patched exes with `src/patcher-core/resolution.js` and list them in a `tests.json` of `[game, path, hookOffsets, width, height]`.
 
-Nothing here could be run in the real games (no Windows): this is the reason the patch is marked experimental.
+These scripts check the caves in a CPU emulator. The patch itself was tried in the real games on Windows (works in all three).

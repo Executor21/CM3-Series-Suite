@@ -329,7 +329,7 @@ ipcMain.handle('exe:apply', (_e, exe, want) => {
     if (lost.length) { writeCustom(exe, kept); for (const n of lost) r.notes.push({ feature: 'patch file ' + n, error: 'could not be put in again after the change (its old bytes are not there any more), so it was taken off the list' }); }
     if (!fs.existsSync(bp)) fs.copyFileSync(exe, bp);
     fs.writeFileSync(exe, r.buf);
-    if (want.fonts) { try { fonts.apply(exe, want.fonts); } catch (err) { r.notes.push({ feature: 'fonts', error: friendly(err) }); } }
+    if (want.fonts === 'off') { try { fonts.restore(exe); } catch (err) { r.notes.push({ feature: 'fonts', error: friendly(err) }); } }
     // the game must know its own folder: game.cfg is corrected at the same time (its old copy is kept as game.cfg.bak)
     let cfgFixed = false;
     try { const fi = folderInfo(exe); if (fi.cfgExists && !fi.cfgOk && !fi.badFolder) cfgFixed = writeCfg(exe); } catch (err) { /* ignore */ }
