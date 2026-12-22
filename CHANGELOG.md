@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8 (2026-12-22)
+- **Screen Resolution** list now ends at 1920x1080 (no bigger sizes).
+- `cm3smooth.dll` has four optional calls into `cm3text.dll` (Modern Text, if that dll is loaded): `CmtBeginStretch`, `CmtGetBuffer`, `CmtDrawText`, `CmtEndStretch`. Without that dll nothing changes.
+
 ## 1.7 (2026-12-22)
 - **Patcher: Smooth Scaling** (an option of Screen Resolution): the game's 800x600 picture is stretched with a smooth bilinear filter instead of the plain stretch. It uses a small DLL of our own, `cm3smooth.dll` (source in `tools/smooth`, built with `tools/smooth/build.sh`), that the Patcher writes next to the game. If the DLL is missing the game uses its own stretch. The idea of filtering the stretched picture comes from Scottapotamus (CM3 Utils); the code is new.
 - **Patcher: Modern Substitutes** (CM 98/99 only): every competition gets the same rules, 1-9 named on the bench and 1-9 substitutions (for games started afterwards). The six places in the code are the ones described by Scottapotamus in CM3 Utils, found again by byte patterns.

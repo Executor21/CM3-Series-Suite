@@ -1,7 +1,7 @@
 {
   "name": "cm3-series-suite",
   "productName": "CM3 Series Suite",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "CM3 Series Suite - patcher, save game editor, scout and tactics converter for Championship Manager 98/99, 99/00 and 00/01",
   "main": "main.js",
   "author": "Executor21",
@@ -13,7 +13,7 @@
     "dist": "npm run bundle && electron-builder --win portable --x64",
     "dist:dir": "npm run bundle && electron-builder --win dir",
     "dist32": "npm run bundle && electron-builder --win portable --ia32",
-    "dist:win7": "npm run bundle && electron-builder --win portable --x64 --ia32 -c.electronVersion=22.3.27 -c.portable.artifactName='CM3 Series Suite 1.7 Win7 ${arch}.exe'"
+    "dist:win7": "npm run bundle && electron-builder --win portable --x64 --ia32 -c.electronVersion=22.3.27 -c.portable.artifactName='CM3 Series Suite 1.8 Win7 ${arch}.exe'"
   },
   "devDependencies": {
     "electron": "^33.2.1",
@@ -43,7 +43,7 @@
       "signAndEditExecutable": false
     },
     "portable": {
-      "artifactName": "CM3 Series Suite 1.7 ${arch}.exe"
+      "artifactName": "CM3 Series Suite 1.8 ${arch}.exe"
     },
     "afterPack": "scripts/afterPack.js"
   }

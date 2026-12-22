@@ -34,6 +34,8 @@ for vt, obj in ((VT_SRC, OBJ_SRC), (VT_DST, OBJ_DST)):
     mu.mem_write(obj, struct.pack('<I', vt))
     for idx, nm in ((5, 'Blt'), (17, 'DDGetDC'), (25, 'Lock'), (26, 'RelDC'), (32, 'Unlock')):
         mu.mem_write(vt + idx * 4, struct.pack('<I', mkfake(nm)))
+TEXTBUF = HEAP + 0x800000
+textfn = {n: mkfake(n) for n in ('CmtBeginStretch', 'CmtGetBuffer', 'CmtDrawText', 'CmtEndStretch')}
 state = {'log': [], 'drawn': None, 'style': 0xC00000}
 def rd(a): return struct.unpack('<I', mu.mem_read(a, 4))[0]
 def hook(mu_, addr, size, ud):
@@ -43,6 +45,13 @@ def hook(mu_, addr, size, ud):
     args = [rd(esp + 4 + 4 * i) for i in range(12)]; ret = rd(esp); r = 0; pop = 0
     if name == 'VirtualAlloc': r = heap[0]; heap[0] += (args[1] + 0xfff) & ~0xfff; pop = 16
     elif name == 'VirtualFree': pop = 12; r = 1
+    elif name == 'GetModuleHandleA': r = 0x777 if state.get('text') else 0; pop = 4
+    elif name == 'GetProcAddress':
+        nm = bytes(mu.read_str(args[1])) if False else bytes(mu.mem_read(args[1], 20)).split(b'\0')[0].decode()
+        r = textfn[nm]; pop = 8
+    elif name in ('CmtBeginStretch', 'CmtEndStretch'): pop = 4; r = 1 if name == 'CmtBeginStretch' else 0
+    elif name == 'CmtGetBuffer': pop = 8; r = TEXTBUF if state.get('buf', True) else 0
+    elif name == 'CmtDrawText': pop = 8
     elif name == 'GetActiveWindow': r = 0x1234
     elif name == 'IsIconic': r = 0; pop = 4
     elif name == 'GetWindowLongA': r = state['style']; pop = 8
@@ -94,4 +103,12 @@ call((300, 300, 500, 400), (100, 100, 200, 150)); print('partial:', state['drawn
 # a rect outside the surface -> fallback to real Blt
 call((0, 0, 100, 100), (0, 0, 900, 700)); print('fallback:', state['log'])
 assert 'realBlt' in state['log']
+# with the text dll present: order Begin, Lock, GetBuffer, DrawText, Unlock, End, then drawing from the text buffer
+state['text'] = True; state['style'] = 0xC00000
+call((0, 0, 160, 120), (0, 0, 800, 600)); lg = [x for x in state['log'] if x.startswith('Cmt') or x in ('Lock', 'Unlock', 'SetDIBitsToDevice')]
+print('text:', lg); assert lg == ['CmtBeginStretch', 'Lock', 'CmtGetBuffer', 'CmtDrawText', 'Unlock', 'CmtEndStretch', 'SetDIBitsToDevice'], lg
+assert state['drawn'][9] == TEXTBUF, hex(state['drawn'][9])
+state['buf'] = False; call((0, 0, 160, 120), (0, 0, 800, 600)); lg = [x for x in state['log'] if x.startswith('Cmt') or x in ('Lock', 'Unlock')]
+print('no buffer:', lg); assert 'CmtDrawText' not in lg and lg[-1] == 'CmtEndStretch'
+state['buf'] = True; call((0, 0, 100, 100), (0, 0, 900, 700)); print('fallback with text:', state['log']); assert state['log'].count('CmtEndStretch') == 1 and 'realBlt' in state['log']
 print('ALL PASS')
