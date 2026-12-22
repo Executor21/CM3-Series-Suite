@@ -354,12 +354,24 @@ static void LiftAndRestore(IDirectDrawSurface* s, int lift, const RECT* sr) {
   UnlockSurface(s);
 }
 
+static HWND g_hwnd;
+static HWND g_best; static long g_bestArea;
+static BOOL CALLBACK FindWin(HWND h, LPARAM lp) {
+  (void)lp; DWORD pid = 0;
+  GetWindowThreadProcessId(h, &pid);
+  if (pid != GetCurrentProcessId() || !IsWindowVisible(h) || GetWindow(h, GW_OWNER)) return TRUE;
+  RECT r; if (!GetClientRect(h, &r)) return TRUE;
+  long area = (long)(r.right - r.left) * (r.bottom - r.top);
+  if (area > g_bestArea) { g_bestArea = area; g_best = h; }
+  return TRUE;
+}
+/* the game's main window: the biggest visible top-level window of this process (a small loading window must not get the text) */
 static HWND GameWindow(void) {
-  HWND h = GetForegroundWindow();
-  DWORD pid = 0;
-  if (h) GetWindowThreadProcessId(h, &pid);
-  if (!h || pid != GetCurrentProcessId()) h = GetActiveWindow();
-  return h;
+  if (g_hwnd && IsWindow(g_hwnd) && IsWindowVisible(g_hwnd)) return g_hwnd;
+  g_best = NULL; g_bestArea = 0;
+  EnumWindows(FindWin, 0);
+  g_hwnd = g_best ? g_best : GetActiveWindow();
+  return g_hwnd;
 }
 
 /* Draws every alive text onto dc. The part sr of the game's surface (game pixels) was stretched to the rectangle that starts at
@@ -388,7 +400,7 @@ static void DrawItemsDC(HDC dc, int ox, int oy, int dw, int dh, const RECT* sr) 
       unsigned char c = (unsigned char)it->text[j];
       if (c < 0x20) continue;
       if (c == '|') c = ' ';
-      WCHAR wc; MultiByteToWideChar(CP_ACP, 0, (char*)&c, 1, &wc, 1);
+      WCHAR wc; MultiByteToWideChar(1252, 0, (char*)&c, 1, &wc, 1);   /* the game's texts are Windows-1252 whatever the system code page is */
       ws[n] = wc;
       /* the advance of this letter = the distance to the pen of the next letter that is drawn */
       int k = j + 1; while (k < it->len && (unsigned char)it->text[k] < 0x20) k++;
@@ -397,8 +409,8 @@ static void DrawItemsDC(HDC dc, int ox, int oy, int dw, int dh, const RECT* sr) 
     }
     if (n) {
       if (!g_bm[it->font].ready) MeasureBitmap(it->font);
-      RECT clip = { ox + (int)floor((it->r.left - 1 - srcL) * sx + 0.5), oy + (int)floor((it->r.top - 1 - srcT) * sy + 0.5),
-                    ox + (int)floor((it->r.right + 1 - srcL) * sx + 0.5), oy + (int)floor((it->r.bottom + 1 - srcT) * sy + 0.5) };
+      RECT clip = { ox + (int)floor((it->r.left - 4 - srcL) * sx + 0.5), oy + (int)floor((it->r.top - 2 - srcT) * sy + 0.5),
+                    ox + (int)floor((it->r.right + 4 - srcL) * sx + 0.5), oy + (int)floor((it->r.bottom + 2 - srcT) * sy + 0.5) };
       int x = ox + (int)floor((startPen - srcL) * sx + 0.5);
       int base = oy + (int)floor((it->y + g_bm[it->font].capBottom + 1 - srcT) * sy + 0.5);
       /* The game's letters are spaced wider (and unevenly) than a TrueType font: the text keeps its start, the font's own spacing is used,
@@ -437,6 +449,7 @@ static HRESULT WINAPI MyBlt(IDirectDrawSurface* This, LPRECT dst, IDirectDrawSur
   RECT s2, d2 = *dst; if (sr) s2 = *sr;
   LiftAndRestore(src, 1, sr ? &s2 : NULL);
   HRESULT hr = g_origBlt(This, dst, src, sr, fl, fx);
+  if (g_debug) { int alive = 0; for (int i = 0; i < g_count; i++) alive += g_items[i]->alive; Log("Blt hr=%lx items=%d alive=%d dst=%ld,%ld,%ld,%ld", (long)hr, g_count, alive, d2.left, d2.top, d2.right, d2.bottom); }
   if (hr == DD_OK) DrawItems(This, &d2, sr ? &s2 : NULL);
   LiftAndRestore(src, 0, sr ? &s2 : NULL);
   g_busy = 0;

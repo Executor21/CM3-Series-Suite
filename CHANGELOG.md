@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11 (2026-12-22)
+- **Modern Text**: the first letters of a text are no longer cut at the left edge (the clip is wider); letters such as ø, å, é are shown right on every Windows (the game's texts are Windows-1252, a Greek system showed ψ for ø); the text goes to the game's main window (the biggest visible window of the game), not to a small window that may open while a picture loads. `debug=1` under `[text]` in cm3text.ini writes cm3text.log (one line per picture update).
+
 ## 1.10 (2026-12-22)
 - **Modern Text**: letters no longer have uneven extra gaps ("Ja pa n"). The text keeps its start position but uses the TrueType font's own letter spacing; only a text that would be wider than the game's own is squeezed to the game's letter positions. `gamespacing=1` under `[text]` in cm3text.ini brings back the game's positions for every letter.
 

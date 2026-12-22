@@ -33,6 +33,9 @@ typedef struct IDirectDrawSurface { struct { void* slots[40]; }* lpVtbl; } IDire
 #define IDirectDrawSurface_ReleaseDC(p,a) ((HRESULT(*)(IDirectDrawSurface*,HDC))(p)->lpVtbl->slots[26])(p,a)
 #define TRUE 1
 #define FALSE 0
+typedef LONG LPARAM; typedef BOOL (*WNDENUMPROC)(HWND, LPARAM);
+#define CALLBACK
+#define GW_OWNER 4
 #define LF_FACESIZE 32
 #define MAX_PATH 260
 #define CP_ACP 0
@@ -91,3 +94,4 @@ void InitializeCriticalSection(CRITICAL_SECTION*);
 #define InitializeCriticalSection InitializeCriticalSection
 typedef int BOOL_DLLMAIN;
 #endif
+BOOL IsWindow(HWND); BOOL IsWindowVisible(HWND); HWND GetWindow(HWND, UINT); BOOL GetClientRect(HWND, RECT*); BOOL EnumWindows(WNDENUMPROC, LPARAM);

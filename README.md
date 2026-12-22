@@ -1,4 +1,4 @@
-# CM3 Series Suite 1.10
+# CM3 Series Suite 1.11
 
 One app for **Championship Manager 98/99, 99/00 and 00/01**. Start it and open a tool from its cards:
 

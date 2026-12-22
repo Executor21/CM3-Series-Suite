@@ -56,6 +56,8 @@ HDC GetDC(HWND h) { (void)h; return &windc_tag; } int ReleaseDC(HWND h, HDC d) {
 BOOL ClientToScreen(HWND h, POINT* p) { (void)h; p->x = 10; p->y = 20; return 1; }     /* the client area starts at (10,20) of the screen */
 HDC CreateCompatibleDC(HDC d) { (void)d; return &memdc_tag; }
 HBITMAP CreateDIBSection(HDC d, const BITMAPINFO* b, UINT u, void** bits, HANDLE h, DWORD o) { (void)d; (void)u; (void)h; (void)o; *bits = calloc((size_t)b->bmiHeader.biWidth * -b->bmiHeader.biHeight, 4); return *bits; }
+BOOL IsWindow(HWND h) { (void)h; return 1; } BOOL IsWindowVisible(HWND h) { (void)h; return 1; } HWND GetWindow(HWND h, UINT c) { (void)h; (void)c; return NULL; }
+BOOL GetClientRect(HWND h, RECT* r) { (void)h; *r = (RECT){ 0, 0, 1000, 800 }; return 1; } BOOL EnumWindows(WNDENUMPROC f, LPARAM l) { f(&windc_tag, l); return 1; }
 BOOL GdiFlush(void) { return 1; }
 void InitializeCriticalSection(CRITICAL_SECTION* c) { (void)c; }
 
