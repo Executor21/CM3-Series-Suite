@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'">
+<title>CM3 Suite - Patcher</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <section class="box">
+    <h2 data-t="gameExe"></h2>
+    <div class="row">
+      <input type="text" id="exePath" readonly>
+      <button class="btn def" id="btnOpen" data-t="open"></button>
+    </div>
+    <div class="kv" id="gameInfo"></div>
+  </section>
+
+  <section class="box" id="optBox">
+    <h2 data-t="patches"></h2>
+    <div id="options"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn def big" id="btnApply" data-t="apply" disabled></button>
+      <button class="btn big" id="btnRestore" data-t="restore" disabled></button>
+      <span class="grow"></span>
+    </div>
+    <div class="status" id="status"></div>
+  </section>
+
+  <section class="box" id="pfBox">
+    <h2 data-t="pfTitle"></h2>
+    <p class="muted" data-t="pfDesc"></p>
+    <div class="row">
+      <button class="btn" id="btnPfApply" data-t="pfApply" disabled></button>
+      <button class="btn" id="btnPfUndo" data-t="pfUndo" disabled></button>
+      <button class="btn" id="btnPfScan" data-t="pfScan" disabled></button>
+    </div>
+  </section>
+
+  <section class="box" id="folderBox" hidden>
+    <h2 data-t="folderTitle"></h2>
+    <p class="muted" data-t="folderDesc"></p>
+    <div class="kv" id="folderBody"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="btnFixCfg" data-t="folderFixCfg" disabled></button>
+      <button class="btn" id="btnCheckSaves" data-t="folderCheck" disabled></button>
+      <button class="btn" id="btnFixSaves" data-t="folderFixSaves" disabled></button>
+    </div>
+  </section>
+
+  <section class="box" id="tctBox">
+    <h2 data-t="tctTitle"></h2>
+    <p class="muted" data-t="tctDesc"></p>
+    <div class="row">
+      <label for="tctTarget" data-t="tctFor"></label>
+      <select id="tctTarget"><option value="9899">98/99</option><option value="9900" selected>99/00</option><option value="0001">00/01</option></select>
+      <button class="btn" id="btnTct" data-t="tctBtn"></button>
+    </div>
+  </section>
+
+  <section class="box notes" id="notesBox">
+    <h2 data-t="notes"></h2>
+    <ul id="notesList"></ul>
+  </section>
+</main>
+
+<div id="ask" class="hidden"><div class="dlg ask">
+  <div class="askHead"><span class="askIcon" id="askIcon">?</span><span id="askMsg"></span></div>
+  <div class="askDetail" id="askDetail"></div>
+  <div class="actions" id="askActions"></div>
+</div></div>
+
+<script src="titlecase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

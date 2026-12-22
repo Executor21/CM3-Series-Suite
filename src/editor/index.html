@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>CM3 Suite - Save Editor</title>
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<div id="toolbar">
+  <button class="btn" id="tbOpen" title="Open a saved game (Ctrl+O)">Open…</button>
+  <button class="btn def" id="tbSave" title="Save the changes to a saved game file (Ctrl+S)" disabled>Save</button>
+  <span class="sep"></span>
+  <button class="btn" id="tbClub" title="Open the club of the selected person (or the selected club) to change its reputation, money and other fields (Ctrl+E)" disabled>Edit Club…</button>
+  <button class="btn" id="tbCustom" title="Change many people at once (Ctrl+M)" disabled>Custom Command…</button>
+  <button class="btn" id="tbNation" title="EU membership and reputation of a nation (Ctrl+N)" disabled>Edit Nation…</button>
+  <button class="btn" id="tbComps" title="Reputation of the divisions and awards" disabled>Competitions…</button>
+  <button class="btn" id="tbValidate" title="Look for broken links in the clubs and the preferences" disabled>Validate…</button>
+  <button class="btn" id="tbCsv" title="Write the people in the list to a CSV file" disabled>Export List…</button>
+</div>
+<div id="empty"><p>Open a saved game of Championship Manager 98/99, 99/00 or 00/01 (File, Open Saved Game).</p><button class="btn def" id="btnOpen">Open Saved Game…</button></div>
+<div id="app" hidden>
+  <aside>
+    <div class="frow2"><label>Show</label><select id="mode">
+      <option value="players">Players</option><option value="staff">Staff</option><option value="all">Players And Staff</option>
+      <option value="clubs">Clubs</option><option value="referees">Referees</option><option value="injured">Injured Players</option>
+    </select></div>
+    <div class="frow2"><label>Country</label><select id="fNation"></select></div>
+    <div class="frow2"><label>Club</label><select id="fClub"></select></div>
+    <div class="searchRow"><input type="text" id="search" placeholder="Type a name…"><button class="btn tiny" id="clear" title="Clear the search and the filters">✕</button></div>
+    <div id="list" tabindex="0"></div>
+    <div id="count" class="muted"></div>
+  </aside>
+  <section id="detail"></section>
+</div>
+<div id="status"><span id="stLeft"></span><span id="stRight"></span></div>
+<div id="ask" class="hidden"><div class="dlg"><pre id="askText"></pre><div id="askBody"></div><div class="actions" id="askActions"></div></div></div>
+<script src="../renderer/core.bundle.js"></script>
+<script src="../shared/i18n.js"></script>
+<script src="i18n-editor.js"></script>
+<script src="titlecase.js"></script>
+<script src="editor.js"></script>
+</body>
+</html>

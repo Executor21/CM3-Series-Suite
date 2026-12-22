@@ -1,0 +1,4 @@
+node_modules/
+dist/
+src/renderer/core.bundle.js
+*.bak
