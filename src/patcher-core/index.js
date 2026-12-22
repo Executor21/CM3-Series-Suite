@@ -6,9 +6,10 @@ const idle = require('./idle');
 const nocd = require('./nocd');
 const closex = require('./closex');
 const resolution = require('./resolution');
+const modernText = require('./modernText');
 const subs = require('./subs');
 
-const FEATURES = ['speed', 'colours', 'idle', 'nocd', 'registry', 'workPermits', 'foreignLimit', 'closeX', 'subs', 'resolution'];
+const FEATURES = ['speed', 'colours', 'idle', 'nocd', 'registry', 'workPermits', 'foreignLimit', 'closeX', 'subs', 'resolution', 'modernText'];
 
 const same = (buf, e) => buf.subarray(e.off, e.off + e.nw.length).equals(e.nw);
 const was = (buf, e) => buf.subarray(e.off, e.off + e.old.length).equals(e.old);
@@ -40,6 +41,12 @@ function stateOf(feature, buf, info) {
     const r = resolution.read(buf);
     if (r) return { state: 'on', width: r.width, height: r.height, smooth: r.smooth };
     const l = resolution.locate(buf);
+    return l.error ? { state: 'unsupported', note: l.error } : { state: 'off' };
+  }
+  if (feature === 'modernText') {
+    if (modernText.read(buf)) return { state: 'on' };
+    if (resolution.read(buf)) return { state: 'off' };   // the places are checked in the untouched exe when the patch is made
+    const l = modernText.locate(buf);
     return l.error ? { state: 'unsupported', note: l.error } : { state: 'off' };
   }
   if (feature === 'subs') {
@@ -86,7 +93,7 @@ function build(u8, want) {
   let buf = Buffer.from(src);
   const edits = [], notes = [];
   for (const f of FEATURES) {
-    if (f === 'resolution') continue;
+    if (f === 'resolution' || f === 'modernText') continue;
     const w = want[f];
     if (w === undefined || w === null || w === false) continue;
     const p = editsOf(f, buf, info, w);
@@ -99,13 +106,23 @@ function build(u8, want) {
       edits.push({ feature: f, off: e.off, old: e.old, nw: e.nw, label: e.label });
     }
   }
-  // the resolution adds a section to the exe, so it comes last (on top of all the other changes)
+  // Modern Text and the resolution add a section to the exe, so they come last (on top of all the other changes). The places of
+  // Modern Text are looked up first: the resolution patch changes the code around the stretch.
   const rw = want.resolution;
+  let mtLoc = null;
+  if (want.modernText) {
+    if (!(rw && rw.width && rw.height)) notes.push({ feature: 'modernText', error: 'Modern Text needs a screen resolution bigger than 800x600.' });
+    else { mtLoc = modernText.locate(buf); if (mtLoc.error) { notes.push({ feature: 'modernText', error: mtLoc.error }); mtLoc = null; } }
+  }
   if (rw && rw.width && rw.height) {
     try { const r = resolution.apply(buf, rw.width, rw.height, !!rw.smooth); buf = r.buf; edits.push({ feature: 'resolution', off: r.hooks.win1, old: Buffer.alloc(0), nw: Buffer.alloc(0), label: `resolution ${rw.width}x${rw.height}` }); }
-    catch (e) { notes.push({ feature: 'resolution', error: e.message }); }
+    catch (e) { notes.push({ feature: 'resolution', error: e.message }); mtLoc = null; }
+  }
+  if (mtLoc) {
+    try { const r = modernText.apply(buf, mtLoc); buf = r.buf; edits.push({ feature: 'modernText', off: mtLoc.at.entry, old: Buffer.alloc(0), nw: Buffer.alloc(0), label: 'modern text' }); }
+    catch (e) { notes.push({ feature: 'modernText', error: e.message }); }
   }
   return { buf, edits, notes, info };
 }
 
-module.exports = { FEATURES, status, build, editsOf, speed, identify, originalBuild, md5 };
+module.exports = { modernText, FEATURES, status, build, editsOf, speed, identify, originalBuild, md5 };

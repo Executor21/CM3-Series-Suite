@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9 (2026-12-22)
+- **Patcher: Modern Text** (an option next to Screen Resolution, needs a size bigger than 800x600): the game's text is drawn again with a sharp TrueType font (Arial by default, a list of other fonts) at the real screen resolution, on top of the stretched picture, so letters stay crisp at big sizes. All three games. How it works: the Patcher adds a section `.cm3txt` to the exe whose code wraps the game's DrawString routine and loads our own `cm3text.dll` (source in `tools/text`, built with `tools/text/build.sh`; the Patcher writes it and `cm3text.ini` next to the game). The DLL remembers every string with its font, colour and letter positions, puts the clean background back under the text before the picture is stretched, and draws the text again afterwards (also when Smooth Scaling is on: `cm3smooth.dll` calls four functions of `cm3text.dll`). If the DLL is missing or cannot be loaded the game uses its own text. The idea comes from Scottapotamus (CM3 Utils); the code is new. Checked: the exe code in a CPU emulator on all three games (`tools/text/emu_hook.py`), the DLL's bookkeeping on Linux with a fake DirectDraw and GDI (`tools/text/run_host_test.sh`). **Not run in a real game yet.**
+- No Clear button and no attribute highlights (not wanted).
+
 ## 1.8 (2026-12-22)
 - **Screen Resolution** list now ends at 1920x1080 (no bigger sizes).
 - `cm3smooth.dll` has four optional calls into `cm3text.dll` (Modern Text, if that dll is loaded): `CmtBeginStretch`, `CmtGetBuffer`, `CmtDrawText`, `CmtEndStretch`. Without that dll nothing changes.
