@@ -65,3 +65,25 @@ test('fonts: originals of version 1.5 are put back', () => {
   assert.ok(!fonts.status(exe).sharpened);
   for (const f of fonts.FILES) assert.strictEqual(fs.readFileSync(path.join(tmp, 'Data', f), 'utf8'), 'old');
 });
+
+test('smooth scaling: flag is stored, section grows, 3 games', { skip }, () => {
+  for (const f of ['cm3.exe', 'cm9900.exe', 'cm0001.exe']) {
+    const b = fs.readFileSync(path.join(dir, f));
+    const a = res.apply(b, 1600, 1200, false), s = res.apply(b, 1600, 1200, true);
+    assert.strictEqual(res.read(a.buf).smooth, false);
+    assert.strictEqual(res.read(s.buf).smooth, true);
+    assert.ok(s.sectionSize > a.sectionSize);
+    assert.strictEqual(core.status(s.buf).features.resolution.smooth, true);
+  }
+});
+
+test('modern substitutes: 98/99 only, goes in and out', { skip }, () => {
+  const src = new Uint8Array(fs.readFileSync(path.join(dir, 'cm3.exe')));
+  assert.strictEqual(core.status(src).features.subs.state, 'off');
+  const r = core.build(src, { subs: { named: 9, used: 5 } });
+  const st = core.status(r.buf).features.subs;
+  assert.deepStrictEqual([st.state, st.named, st.used], ['on', 9, 5]);
+  assert.strictEqual(r.edits.filter((e) => e.feature === 'subs').length, 6);
+  assert.ok(core.build(src, {}).buf.equals(Buffer.from(src)));
+  for (const f of ['cm9900.exe', 'cm0001.exe']) assert.strictEqual(core.status(new Uint8Array(fs.readFileSync(path.join(dir, f)))).features.subs.state, 'unsupported');
+});

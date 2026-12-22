@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7 (2026-12-22)
+- **Patcher: Smooth Scaling** (an option of Screen Resolution): the game's 800x600 picture is stretched with a smooth bilinear filter instead of the plain stretch. It uses a small DLL of our own, `cm3smooth.dll` (source in `tools/smooth`, built with `tools/smooth/build.sh`), that the Patcher writes next to the game. If the DLL is missing the game uses its own stretch. The idea of filtering the stretched picture comes from Scottapotamus (CM3 Utils); the code is new.
+- **Patcher: Modern Substitutes** (CM 98/99 only): every competition gets the same rules, 1-9 named on the bench and 1-9 substitutions (for games started afterwards). The six places in the code are the ones described by Scottapotamus in CM3 Utils, found again by byte patterns.
+
 ## 1.6 (2026-12-22)
 - **Patcher: Screen Resolution** is no longer marked experimental (it was tried on Windows in all three games and works). The size is now chosen from a list (1024x576 up to 3840x2160, 4:3 sizes marked) instead of typed in.
 - **Sharper Text (Fonts) removed**: at bigger resolutions the sharpened letters looked worse than the original. A game folder still holding the 1.5 changes shows "Original Fonts" with a box to put the original font files back.

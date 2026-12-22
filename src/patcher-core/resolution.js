@@ -73,12 +73,31 @@ function peInfo(buf) {
   return { pe, n, opt, secTable, sections, imageBase: buf.readUInt32LE(opt + 28), secAlign: buf.readUInt32LE(opt + 32), fileAlign: buf.readUInt32LE(opt + 36), sizeOfImage: buf.readUInt32LE(opt + 56) };
 }
 
+const DLL_NAME = 'cm3smooth.dll', DLL_FUNC = 'SmoothBlt';
+/** the address (VA) of the import slot of a kernel32 function, or 0 */
+function importSlot(buf, info, name) {
+  const rva2off = (rva) => { const s = info.sections.find((x) => rva >= x.va && rva < x.va + Math.max(x.vsize, x.rawSize)); return s ? rva - s.va + s.rawPtr : -1; };
+  const dir = buf.readUInt32LE(info.opt + 96 + 8); // import directory RVA
+  let o = rva2off(dir); if (o < 0) return 0;
+  for (; buf.readUInt32LE(o + 12) !== 0; o += 20) {
+    const dll = buf.toString('latin1', rva2off(buf.readUInt32LE(o + 12)), rva2off(buf.readUInt32LE(o + 12)) + 12).toLowerCase();
+    if (!dll.startsWith('kernel32.dll')) continue;
+    const thunk = buf.readUInt32LE(o) || buf.readUInt32LE(o + 16), iat = buf.readUInt32LE(o + 16);
+    let t = rva2off(thunk);
+    for (let i = 0; buf.readUInt32LE(t + i * 4) !== 0; i++) {
+      const v = buf.readUInt32LE(t + i * 4); if (v & 0x80000000) continue;
+      const n = rva2off(v + 2); if (buf.toString('latin1', n, n + name.length + 1) === name + '\0') return info.imageBase + iat + i * 4;
+    }
+  }
+  return 0;
+}
+
 /** { width, height } when this exe has the patch, else null */
 function read(buf) {
   let info; try { info = peInfo(buf); } catch (e) { return null; }
   const s = info.sections.find((x) => x.name === SECTION);
   if (!s || s.rawPtr + 16 > buf.length || buf.readUInt32LE(s.rawPtr) !== MAGIC) return null;
-  return { width: buf.readUInt32LE(s.rawPtr + 4), height: buf.readUInt32LE(s.rawPtr + 8), originalSize: buf.readUInt32LE(s.rawPtr + 16) };
+  return { width: buf.readUInt32LE(s.rawPtr + 4), height: buf.readUInt32LE(s.rawPtr + 8), smooth: buf.readUInt32LE(s.rawPtr + 12) === 2, originalSize: buf.readUInt32LE(s.rawPtr + 16) };
 }
 
 function plan(width, height) {
@@ -98,7 +117,7 @@ function fill(buf, params, values) { // params: name -> [offsets]
  * The exe with the resolution patch: the new section is added and the hook places jump into it.
  * `u8` must be an exe without this patch.
  */
-function apply(buf, width, height) {
+function apply(buf, width, height, smooth) {
   if (read(buf)) throw new Error('This exe already has a resolution patch: start from the untouched original.');
   const loc = locate(buf); if (loc.error) throw new Error(loc.error);
   const at = loc.at, p = plan(width, height);
@@ -139,13 +158,22 @@ function apply(buf, width, height) {
   place('win2', split('win2'));
   place('togend', split('togend'));
   place('fsmode', whole('fsmode', siteVA('fsmode') + 6));
-  place('blt', whole('blt', siteVA('blt') + 11));
-  place('bltfast', whole('bltfast', bfRet));
+  let sm = {};
+  if (smooth) {
+    const lla = importSlot(buf, info, 'LoadLibraryA'), gpa = importSlot(buf, info, 'GetProcAddress');
+    if (!lla || !gpa) throw new Error('This exe does not import LoadLibraryA / GetProcAddress, so Smooth Scaling cannot be added.');
+    const data = Buffer.alloc(32); data.write(DLL_NAME + '\0', 4, 'latin1'); data.write(DLL_FUNC + '\0', 4 + DLL_NAME.length + 1, 'latin1');
+    place('smdata', data);
+    const d = va('smdata');
+    sm = { SM: d, N1: d + 4, N2: d + 4 + DLL_NAME.length + 1, LLA: lla, GPA: gpa };
+  }
+  place('blt', whole(smooth ? 'blt_s' : 'blt', siteVA('blt') + 11, sm));
+  place('bltfast', whole(smooth ? 'bltfast_s' : 'bltfast', bfRet, sm));
   place('brush', whole('brush', siteVA('brush') + 8));
   place('mouse', mouseCave);
 
   const sec = Buffer.alloc(align(size, info.fileAlign));
-  sec.writeUInt32LE(MAGIC, 0); sec.writeUInt32LE(p.width, 4); sec.writeUInt32LE(p.height, 8); sec.writeUInt32LE(1, 12); sec.writeUInt32LE(buf.length, 16);
+  sec.writeUInt32LE(MAGIC, 0); sec.writeUInt32LE(p.width, 4); sec.writeUInt32LE(p.height, 8); sec.writeUInt32LE(smooth ? 2 : 1, 12); sec.writeUInt32LE(buf.length, 16);
   for (const x of parts) x.bytes.copy(sec, x.off);
 
   // ---- the new exe
@@ -175,4 +203,4 @@ function apply(buf, width, height) {
   return { buf: out, plan: p, sectionVA: secVA, sectionSize: size, hooks: { ...at } };
 }
 
-module.exports = { apply, read, locate, plan, SECTION, MIN, MAX, SRC_W, SRC_H };
+module.exports = { DLL_NAME, apply, read, locate, plan, SECTION, MIN, MAX, SRC_W, SRC_H };

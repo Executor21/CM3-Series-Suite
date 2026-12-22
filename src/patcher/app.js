@@ -26,6 +26,8 @@ const T = {
     nocd_name: 'No-CD', nocd_desc: 'The game starts without the CD. The "CD Not Required" messages are removed too. (Needs the game files in the game folder, no CD or image.)',
     colours_name: 'Coloured Attributes', colours_desc: 'Player attributes on the player screen get a colour by their value, from pale (low) to yellow, orange and red (high).',
     res_name: 'Screen Resolution', res_desc: 'Shows the game bigger than 800x600, in a window or full screen. The picture is stretched (the shape stays 4:3, black bars when the screen has another shape) and the mouse works as before. In a window the size must fit on your screen.',
+    smooth_name: 'Smooth Scaling', smooth_desc: 'Stretches the picture with a smooth (bilinear) filter instead of the plain stretch, so edges and letters look softer at big sizes. Adds the small file cm3smooth.dll next to the game; without it the game still works.',
+    subs_name: 'Modern Substitutes', subs_desc: 'Every competition gets the same rules: how many players are named on the bench and how many substitutions a team may make (1 to 9). Only games you start afterwards use it, saved games keep their rules. For CM 98/99 only.', subs_named: 'Named On The Bench:', subs_used: 'Substitutions Allowed:',
     res_orig: '800 x 600 (Original)', res_43: '(4:3, No Black Bars)', fonts_name: 'Original Fonts', fonts_desc: 'Version 1.5 changed the font files of this game (Sharper Text). This puts the original fonts back.', fonts_back: 'Put The Original Fonts Back',
     idle99_desc: 'The + and - buttons (contracts, transfers) and the scroll arrows do not repeat too fast any more. (In 98/99 and 00/01 this patch also stops the game from using a whole CPU core while it waits; in 99/00 it does not.)',
     idle99_note: 'In 99/00 this only fixes the + and - buttons and the scroll arrows that repeat far too fast (the game is not told to use less processor time).',
@@ -76,6 +78,8 @@ const T = {
     nocd_name: 'Χωρίς CD (No-CD)', nocd_desc: 'Το παιχνίδι ξεκινά χωρίς CD. Φεύγουν και τα μηνύματα «CD Not Required». (Θέλει τα αρχεία του παιχνιδιού στον φάκελο, όχι CD ή image.)',
     colours_name: 'Χρωματιστά Attributes', colours_desc: 'Τα attributes των παικτών στην οθόνη του παίκτη παίρνουν χρώμα ανάλογα με την τιμή, από ωχρό (χαμηλό) σε κίτρινο, πορτοκαλί και κόκκινο (υψηλό).',
     res_name: 'Ανάλυση Οθόνης', res_desc: 'Δείχνει το παιχνίδι μεγαλύτερο από 800x600, σε παράθυρο ή σε full screen. Η εικόνα τεντώνεται (το σχήμα μένει 4:3, μαύρες γραμμές όταν η οθόνη έχει άλλο σχήμα) και το ποντίκι δουλεύει όπως πριν. Στο παράθυρο το μέγεθος πρέπει να χωράει στην οθόνη σου.',
+    smooth_name: 'Smooth Scaling', smooth_desc: 'Τεντώνει την εικόνα με ομαλό (bilinear) φίλτρο αντί για το απλό τέντωμα, ώστε οι άκρες και τα γράμματα να φαίνονται πιο απαλά σε μεγάλα μεγέθη. Προσθέτει το μικρό αρχείο cm3smooth.dll δίπλα στο παιχνίδι. Χωρίς αυτό το παιχνίδι δουλεύει κανονικά.',
+    subs_name: 'Modern Substitutes', subs_desc: 'Όλα τα πρωταθλήματα και τα κύπελλα παίρνουν τους ίδιους κανόνες: πόσοι παίκτες δηλώνονται στον πάγκο και πόσες αλλαγές επιτρέπονται (1 έως 9). Το χρησιμοποιούν μόνο τα παιχνίδια που θα ξεκινήσεις μετά. Τα αποθηκευμένα κρατούν τους κανόνες τους. Μόνο για CM 98/99.', subs_named: 'Στον Πάγκο:', subs_used: 'Επιτρεπόμενες Αλλαγές:',
     res_orig: '800 x 600 (Αρχική)', res_43: '(4:3, Χωρίς Μαύρες Γραμμές)', fonts_name: 'Αρχικά Fonts', fonts_desc: 'Η έκδοση 1.5 άλλαξε τα αρχεία γραμματοσειράς αυτού του παιχνιδιού (Sharper Text). Εδώ επιστρέφουν τα αρχικά.', fonts_back: 'Επαναφορά Των Αρχικών Fonts',
     idle99_desc: 'Τα κουμπιά + και - (συμβόλαια, μεταγραφές) και τα βέλη scroll δεν τρέχουν πια πολύ γρήγορα. (Στα 98/99 και 00/01 αυτό το patch κάνει και το παιχνίδι να μη χρησιμοποιεί ολόκληρο πυρήνα επεξεργαστή όταν περιμένει· στο 99/00 όχι.)',
     idle99_note: 'Στο 99/00 διορθώνει μόνο τα κουμπιά + και - και τα βέλη scroll που τρέχουν πολύ γρήγορα (το παιχνίδι δεν ειδοποιείται να χρησιμοποιεί λιγότερο επεξεργαστή).',
@@ -196,6 +200,13 @@ function render() {
     }).join('');
     html.push('<div class="opt"><div></div><div class="name">' + esc(t('res_name')) + pill(on ? 'on' : 'off') + '<select id="f_res"' + (locked ? ' disabled' : '') + '>' + opts + '</select></div>' +
       '<div class="desc">' + esc(t('res_desc')) + '</div>' + (locked ? '<div class="tagline warn">' + esc(t('lockedOn')) + '</div>' : '') + '</div>');
+    html.push('<div class="opt"><div><input type="checkbox" id="f_smooth"' + (on && f.resolution.smooth ? ' checked' : '') + (locked ? ' disabled' : '') + '></div><div class="name">' + esc(t('smooth_name')) + pill(on && f.resolution.smooth ? 'on' : 'off') + '</div><div class="desc">' + esc(t('smooth_desc')) + '</div></div>');
+  }
+  if (g === '9899' && f.subs && f.subs.state !== 'unsupported') {
+    const on = f.subs.state === 'on', locked = on && !canOff;
+    const nums = (id, v) => '<input type="number" id="' + id + '" min="1" max="9" value="' + v + '"' + (locked ? ' disabled' : '') + ' style="width:56px">';
+    html.push('<div class="opt"><div><input type="checkbox" id="f_subs"' + (on ? ' checked' : '') + (locked ? ' disabled' : '') + '></div><div class="name">' + esc(t('subs_name')) + pill(on ? 'on' : 'off') + '</div><div class="desc">' + esc(t('subs_desc')) + '<br>' +
+      esc(t('subs_named')) + ' ' + nums('f_subsN', on ? f.subs.named : 9) + ' &nbsp; ' + esc(t('subs_used')) + ' ' + nums('f_subsU', on ? f.subs.used : 5) + (locked ? '<br><span class="tagline warn">' + esc(t('lockedOn')) + '</span>' : '') + '</div></div>');
   }
   // fonts changed by version 1.5: only the way back
   if (ST.fonts && ST.fonts.sharpened) {
@@ -264,7 +275,9 @@ function readWant() {
   w.speed = sp ? Number(sp.value) : null;
   const rs = $('f_res');
   w.resolution = null;
-  if (rs && rs.value) { const [rw, rh] = rs.value.split('x').map(Number); w.resolution = { width: rw, height: rh }; }
+  if (rs && rs.value) { const [rw, rh] = rs.value.split('x').map(Number); w.resolution = { width: rw, height: rh, smooth: !!($('f_smooth') && $('f_smooth').checked) }; }
+  w.subs = null;
+  if ($('f_subs') && $('f_subs').checked) w.subs = { named: Math.max(1, Math.min(9, parseInt($('f_subsN').value, 10) || 9)), used: Math.max(1, Math.min(9, parseInt($('f_subsU').value, 10) || 5)) };
   const fb = $('f_fontsBack');
   w.fonts = fb && fb.checked ? 'off' : '';
   return w;

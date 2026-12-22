@@ -6,8 +6,9 @@ const idle = require('./idle');
 const nocd = require('./nocd');
 const closex = require('./closex');
 const resolution = require('./resolution');
+const subs = require('./subs');
 
-const FEATURES = ['speed', 'colours', 'idle', 'nocd', 'registry', 'workPermits', 'foreignLimit', 'closeX', 'resolution'];
+const FEATURES = ['speed', 'colours', 'idle', 'nocd', 'registry', 'workPermits', 'foreignLimit', 'closeX', 'subs', 'resolution'];
 
 const same = (buf, e) => buf.subarray(e.off, e.off + e.nw.length).equals(e.nw);
 const was = (buf, e) => buf.subarray(e.off, e.off + e.old.length).equals(e.old);
@@ -28,6 +29,7 @@ function editsOf(feature, buf, info, want) {
     case 'workPermits': return build && build.workPermits ? { edits: byteEdit(buf, build.workPermits, 'work permits off') } : { edits: [], error: 'Only known for the original cm3.exe.' };
     case 'foreignLimit': return build && build.foreignLimit ? { edits: byteEdit(buf, build.foreignLimit, 'foreign player limit off') } : { edits: [], error: 'Only known for the original cm3.exe.' };
     case 'closeX': return closex.plan(buf);
+    case 'subs': return game.id === '9899' ? subs.plan(buf, want) : { edits: [], error: 'Only for CM 98/99.' };
     default: return { edits: [], error: 'Unknown feature' };
   }
 }
@@ -36,9 +38,15 @@ function editsOf(feature, buf, info, want) {
 function stateOf(feature, buf, info) {
   if (feature === 'resolution') {
     const r = resolution.read(buf);
-    if (r) return { state: 'on', width: r.width, height: r.height };
+    if (r) return { state: 'on', width: r.width, height: r.height, smooth: r.smooth };
     const l = resolution.locate(buf);
     return l.error ? { state: 'unsupported', note: l.error } : { state: 'off' };
+  }
+  if (feature === 'subs') {
+    if (info.game.id !== '9899') return { state: 'unsupported', note: 'Only for CM 98/99.' };
+    const r = subs.read(buf);
+    if (!r) return { state: 'unsupported', note: 'The substitute rules were not found.' };
+    return r.named ? { state: 'on', named: r.named, used: r.used } : { state: 'off' };
   }
   if (feature === 'speed') {
     const v = speed.read(buf);
@@ -94,7 +102,7 @@ function build(u8, want) {
   // the resolution adds a section to the exe, so it comes last (on top of all the other changes)
   const rw = want.resolution;
   if (rw && rw.width && rw.height) {
-    try { const r = resolution.apply(buf, rw.width, rw.height); buf = r.buf; edits.push({ feature: 'resolution', off: r.hooks.win1, old: Buffer.alloc(0), nw: Buffer.alloc(0), label: `resolution ${rw.width}x${rw.height}` }); }
+    try { const r = resolution.apply(buf, rw.width, rw.height, !!rw.smooth); buf = r.buf; edits.push({ feature: 'resolution', off: r.hooks.win1, old: Buffer.alloc(0), nw: Buffer.alloc(0), label: `resolution ${rw.width}x${rw.height}` }); }
     catch (e) { notes.push({ feature: 'resolution', error: e.message }); }
   }
   return { buf, edits, notes, info };

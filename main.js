@@ -257,6 +257,7 @@ ipcMain.handle('choose-dir', async (e, initial) => {
 // ---------------------------------------------------------------- Patcher + Tactics: the exe and its backup
 const patchfile = require('./src/patcher-core/patchfile');
 const fonts = require('./src/patcher-core/fonts');
+const resolutionCore = require('./src/patcher-core/resolution');
 const backupPath = (exe) => exe + '.original.bak';
 const customPath = (exe) => exe + '.patchfiles.json';
 const readCustom = (exe) => { try { return JSON.parse(fs.readFileSync(customPath(exe), 'utf8')); } catch (e) { return []; } };
@@ -313,7 +314,7 @@ ipcMain.handle('exe:openFolder', (_e, exe) => { if (exe) shell.showItemInFolder(
 ipcMain.handle('exe:apply', (_e, exe, want) => {
   try {
     const cur = readExe(exe), base = findBase(exe, cur), src = base ? base.buf : cur, sel = {};
-    for (const f of core.FEATURES) sel[f] = f === 'speed' ? (want.speed && want.speed !== 10000 ? want.speed : null) : f === 'resolution' ? (want.resolution || null) : !!want[f];
+    for (const f of core.FEATURES) sel[f] = f === 'speed' ? (want.speed && want.speed !== 10000 ? want.speed : null) : f === 'resolution' ? (want.resolution || null) : f === 'subs' ? (want.subs || null) : !!want[f];
     if (!base) {
       const st = core.status(cur);
       for (const f of core.FEATURES) if (f !== 'speed' && st.features[f].state === 'on') sel[f] = false;
@@ -329,6 +330,12 @@ ipcMain.handle('exe:apply', (_e, exe, want) => {
     if (lost.length) { writeCustom(exe, kept); for (const n of lost) r.notes.push({ feature: 'patch file ' + n, error: 'could not be put in again after the change (its old bytes are not there any more), so it was taken off the list' }); }
     if (!fs.existsSync(bp)) fs.copyFileSync(exe, bp);
     fs.writeFileSync(exe, r.buf);
+    // Smooth Scaling: the game loads cm3smooth.dll from its own folder
+    try {
+      const dllPath = path.join(path.dirname(exe), resolutionCore.DLL_NAME);
+      if (want.resolution && want.resolution.smooth) fs.writeFileSync(dllPath, fs.readFileSync(path.join(__dirname, 'src', 'patcher-core', 'cm3smooth.dll')));
+      else if (fs.existsSync(dllPath)) fs.unlinkSync(dllPath);
+    } catch (err) { r.notes.push({ feature: 'smooth scaling', error: friendly(err) }); }
     if (want.fonts === 'off') { try { fonts.restore(exe); } catch (err) { r.notes.push({ feature: 'fonts', error: friendly(err) }); } }
     // the game must know its own folder: game.cfg is corrected at the same time (its old copy is kept as game.cfg.bak)
     let cfgFixed = false;
@@ -398,7 +405,7 @@ ipcMain.handle('patch:scan', async (e, exe, save) => {
     let ref = base.buf, explained = false;
     try {
       const sel = {};
-      for (const f of core.FEATURES) { const ft = st.features[f]; if (ft && ft.state === 'on') sel[f] = f === 'speed' ? ft.value : f === 'resolution' ? { width: ft.width, height: ft.height } : true; }
+      for (const f of core.FEATURES) { const ft = st.features[f]; if (ft && ft.state === 'on') sel[f] = f === 'speed' ? ft.value : f === 'resolution' ? { width: ft.width, height: ft.height, smooth: ft.smooth } : f === 'subs' ? { named: ft.named, used: ft.used } : true; }
       if (sel.speed === 10000) delete sel.speed;
       ref = new Uint8Array(core.build(base.buf, sel).buf); explained = true;
     } catch (err) { ref = base.buf; }

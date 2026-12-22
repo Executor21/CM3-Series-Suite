@@ -1,7 +1,7 @@
 import json,struct
 from keystone import Ks,KS_ARCH_X86,KS_MODE_32
 ks=Ks(KS_ARCH_X86,KS_MODE_32)
-P={n:0x7A7A7A00+i+1 for i,n in enumerate(['OX','OY','S','INV','W','H','RET','X','Y','HW','G','W0','H0'])}
+P={n:0x7A7A7A00+i+1 for i,n in enumerate(['OX','OY','S','INV','W','H','RET','X','Y','HW','G','W0','H0','SM','N1','N2','LLA','GPA'])}
 def asm(src,orig=None):
     """assemble; sentinels replaced by name later. 'ORIG' marker line = place for the original bytes (as 'int3' x n)."""
     for n,v in P.items(): src=src.replace('{'+n+'}',hex(v))
@@ -17,7 +17,9 @@ def asm(src,orig=None):
         if lst: pos[n]=lst
     return b,pos
 out={}
+SRC={}
 def add(name,src):
+    SRC[name]=src
     b,pos=asm(src); out[name]={'hex':b.hex(),'params':pos}
 # mark original bytes with 'ORIG' : handled by splitting source at ';ORIG'
 def addsplit(name,src):
@@ -166,5 +168,41 @@ mov [{X}],edx
 mov [{Y}],eax
 push {RET}
 ret''')
+# Smooth Scaling: the same two caves, but the final Blt goes through cm3smooth.dll (loaded the first time; if it is not there the game's own Blt is used)
+def smooth_call(reg):
+    return f'''mov eax,[{{SM}}]
+cmp eax,1
+je orig
+test eax,eax
+jnz go
+push {reg}
+push {{N1}}
+call dword ptr [{{LLA}}]
+pop {reg}
+test eax,eax
+jz fail
+push {reg}
+push {{N2}}
+push eax
+call dword ptr [{{GPA}}]
+pop {reg}
+test eax,eax
+jz fail
+mov [{{SM}}],eax
+jmp go
+fail:
+mov dword ptr [{{SM}}],1
+orig:
+call dword ptr [{reg}+0x14]
+jmp done
+go:
+call eax
+done:
+'''
+for nm,reg in (('blt','edx'),('bltfast','ecx')):
+    src=SRC[nm]
+    old='call dword ptr [%s+0x14]\n'%reg if nm=='blt' else 'call dword ptr [ecx+0x14]\n'
+    assert old in src
+    add(nm+'_s',src.replace(old,smooth_call(reg),1))
 json.dump(out,open('/tmp/w/gen/caves.json','w'),indent=1)
 for k,v in out.items(): print(k,len(v.get('hex','')) //2 if 'hex' in v else (len(v['pre'])//2,len(v['post'])//2), v.get('params') or (v['ppre'],v['ppost']))
