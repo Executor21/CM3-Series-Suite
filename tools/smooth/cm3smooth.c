@@ -45,6 +45,16 @@ static void find_text(void) {
   if (b && g && d && e) { t_beginrect = (BeginRectFn)GetProcAddress(m, "CmtBeginStretchRect"); t_begin = b; t_buf = g; t_draw = d; t_end = e; }
 }
 
+/* The patcher writes the chosen filter digit into this text inside the dll file (see main.js). */
+static volatile char g_cfg[] = "CM3FILTER=0";
+static void *g_blk[12]; static u32 g_blkCap[12];
+static void *core_alloc(u32 bytes, int slot) {
+  if (bytes > g_blkCap[slot]) {
+    if (g_blk[slot]) VirtualFree(g_blk[slot], 0, 0x8000);
+    g_blk[slot] = VirtualAlloc(0, bytes, 0x3000, 4); g_blkCap[slot] = g_blk[slot] ? bytes : 0;
+  }
+  return g_blk[slot];
+}
 static u32 *g_draw;
 static u32 *g_out; static u32 g_outCap; static int *g_idx; static int g_idxCap;
 
@@ -73,7 +83,7 @@ static HRESULT __stdcall do_smooth(void *dst, RECT *dr, void *src, RECT *sr, DWO
     u32 *out = g_out;
     if (began) { u32 *tb = t_buf(dw, dh); if (tb) out = tb; else began |= 2; } /* bit 2: the text dll gave no buffer, so no text is drawn */
     if (out && g_idx) {
-      smooth_scale(surf, (int)pitch, (int)bits, gmask, (int)W, (int)H, sr->left, sr->top, sw, sh, out, dw, dh, g_idx, g_idx + dw);
+      scale_with(g_cfg[10] - '0', surf, (int)pitch, (int)bits, gmask, (int)W, (int)H, sr->left, sr->top, sw, sh, out, dw, dh, g_idx, g_idx + dw);
       if (began == 1) t_draw(dw, dh);
       g_draw = out;
     } else ok = 0;

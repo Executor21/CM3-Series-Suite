@@ -97,7 +97,7 @@ function read(buf) {
   let info; try { info = peInfo(buf); } catch (e) { return null; }
   const s = info.sections.find((x) => x.name === SECTION);
   if (!s || s.rawPtr + 16 > buf.length || buf.readUInt32LE(s.rawPtr) !== MAGIC) return null;
-  return { width: buf.readUInt32LE(s.rawPtr + 4), height: buf.readUInt32LE(s.rawPtr + 8), smooth: buf.readUInt32LE(s.rawPtr + 12) === 2, originalSize: buf.readUInt32LE(s.rawPtr + 16) };
+  return { width: buf.readUInt32LE(s.rawPtr + 4), height: buf.readUInt32LE(s.rawPtr + 8), smooth: buf.readUInt32LE(s.rawPtr + 12) >= 2, filter: buf.readUInt32LE(s.rawPtr + 12) >= 2 ? buf.readUInt32LE(s.rawPtr + 12) - 2 : -1, originalSize: buf.readUInt32LE(s.rawPtr + 16) };
 }
 
 function plan(width, height) {
@@ -117,7 +117,9 @@ function fill(buf, params, values) { // params: name -> [offsets]
  * The exe with the resolution patch: the new section is added and the hook places jump into it.
  * `u8` must be an exe without this patch.
  */
-function apply(buf, width, height, smooth) {
+function apply(buf, width, height, smoothArg) {
+  // smoothArg: false = plain stretch, true = bilinear, a number 0..5 = that scaling filter of cm3smooth.dll
+  const filter = smoothArg === true ? 0 : (typeof smoothArg === 'number' && smoothArg >= 0 && smoothArg <= 5 ? smoothArg : -1), smooth = filter >= 0;
   if (read(buf)) throw new Error('This exe already has a resolution patch: start from the untouched original.');
   const loc = locate(buf); if (loc.error) throw new Error(loc.error);
   const at = loc.at, p = plan(width, height);
@@ -173,7 +175,7 @@ function apply(buf, width, height, smooth) {
   place('mouse', mouseCave);
 
   const sec = Buffer.alloc(align(size, info.fileAlign));
-  sec.writeUInt32LE(MAGIC, 0); sec.writeUInt32LE(p.width, 4); sec.writeUInt32LE(p.height, 8); sec.writeUInt32LE(smooth ? 2 : 1, 12); sec.writeUInt32LE(buf.length, 16);
+  sec.writeUInt32LE(MAGIC, 0); sec.writeUInt32LE(p.width, 4); sec.writeUInt32LE(p.height, 8); sec.writeUInt32LE(smooth ? 2 + filter : 1, 12); sec.writeUInt32LE(buf.length, 16);
   for (const x of parts) x.bytes.copy(sec, x.off);
 
   // ---- the new exe

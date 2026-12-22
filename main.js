@@ -333,7 +333,14 @@ ipcMain.handle('exe:apply', (_e, exe, want) => {
     // Smooth Scaling: the game loads cm3smooth.dll from its own folder
     try {
       const dllPath = path.join(path.dirname(exe), resolutionCore.DLL_NAME);
-      if (want.resolution && want.resolution.smooth) fs.writeFileSync(dllPath, fs.readFileSync(path.join(__dirname, 'src', 'patcher-core', 'cm3smooth.dll')));
+      if (want.resolution && (want.resolution.smooth || want.resolution.filter >= 0)) {
+        // the chosen filter is the digit after FILTER= inside the dll (see tools/smooth/cm3smooth.c)
+        const dll = Buffer.from(fs.readFileSync(path.join(__dirname, 'src', 'patcher-core', 'cm3smooth.dll')));
+        const at = dll.indexOf('CM3FILTER=');
+        const fl = want.resolution.filter >= 0 && want.resolution.filter <= 5 ? want.resolution.filter : 0;
+        if (at >= 0) dll[at + 10] = 48 + fl;
+        fs.writeFileSync(dllPath, dll);
+      }
       else if (fs.existsSync(dllPath)) fs.unlinkSync(dllPath);
     } catch (err) { r.notes.push({ feature: 'smooth scaling', error: friendly(err) }); }
     if (want.fonts === 'off') { try { fonts.restore(exe); } catch (err) { r.notes.push({ feature: 'fonts', error: friendly(err) }); } }
@@ -405,7 +412,7 @@ ipcMain.handle('patch:scan', async (e, exe, save) => {
     let ref = base.buf, explained = false;
     try {
       const sel = {};
-      for (const f of core.FEATURES) { const ft = st.features[f]; if (ft && ft.state === 'on') sel[f] = f === 'speed' ? ft.value : f === 'resolution' ? { width: ft.width, height: ft.height, smooth: ft.smooth } : f === 'subs' ? { named: ft.named, used: ft.used } : true; }
+      for (const f of core.FEATURES) { const ft = st.features[f]; if (ft && ft.state === 'on') sel[f] = f === 'speed' ? ft.value : f === 'resolution' ? { width: ft.width, height: ft.height, smooth: ft.smooth, filter: ft.filter } : f === 'subs' ? { named: ft.named, used: ft.used } : true; }
       if (sel.speed === 10000) delete sel.speed;
       ref = new Uint8Array(core.build(base.buf, sel).buf); explained = true;
     } catch (err) { ref = base.buf; }

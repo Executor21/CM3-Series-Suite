@@ -87,3 +87,17 @@ test('modern substitutes: 98/99 only, goes in and out', { skip }, () => {
   assert.ok(core.build(src, {}).buf.equals(Buffer.from(src)));
   for (const f of ['cm9900.exe', 'cm0001.exe']) assert.strictEqual(core.status(new Uint8Array(fs.readFileSync(path.join(dir, f)))).features.subs.state, 'unsupported');
 });
+
+test('scaling filters: the filter number is stored for 3 games and sizes down to 720x480', { skip }, () => {
+  for (const f of ['cm3.exe', 'cm9900.exe', 'cm0001.exe']) {
+    const b = fs.readFileSync(path.join(dir, f));
+    for (let n = 0; n <= 5; n++) {
+      const r = res.apply(b, 1280, 800, n);
+      assert.strictEqual(res.read(r.buf).filter, n);
+      assert.strictEqual(core.status(r.buf).features.resolution.filter, n);
+    }
+    assert.strictEqual(res.read(res.apply(b, 720, 480, 4).buf).width, 720);
+    assert.strictEqual(res.read(res.apply(b, 1280, 800, false).buf).filter, -1);
+  }
+  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'src', 'patcher-core', 'cm3smooth.dll')).indexOf('CM3FILTER=0') > 0);
+});

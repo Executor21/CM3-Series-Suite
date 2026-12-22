@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2.0 (2026-12-22)
+- **Patcher: Scaling Filter** replaces the Smooth Scaling box: Bilinear, Bicubic, Lanczos, Bilinear + Sharpen, Scale2x Edge Smoothing and Sharp Bilinear (integer pixels), or the plain stretch. Each name says for which resolution it is recommended. Own code in `cm3smooth.dll`.
+- **Patcher: Screen Resolution** list is now 720 x 480, 800 x 600 (default), 1024 x 576, 1024 x 600, 1024 x 768, 1280 x 720, 1280 x 800 (recommended), 1280 x 960, 1280 x 1024, 1366 x 768, 1400 x 900, 1680 x 1050 and 1920 x 1080.
 - **Patcher: Remove The Foreign Player Limit works now** (all three games, any build where the function is found). Before, only the default limit of 3 was changed (a byte taken from Nick+Co's cm3 exe), which did nothing for competitions that carry their own rule from the database. Now the function that turns a competition's rule bytes into the rule record (foreign / non-EU limit in the match squad) returns "no rule" at once (`pop ecx; pop esi; add esp,0x2c; ret 8` after the record is cleared), so the squad check, team selection and the competition screen never see a limit. Found by code pattern in 98/99 (0x319004), 99/00 (0x3b0184) and 00/01 (0x458944); the patched function checked in a CPU emulator (record type 0, stack balanced).
 
 ## 1.8 (2026-12-22)

@@ -1,7 +1,8 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
 let LANG = 'en', EXE = null, ST = null, BUSY = false;
-const RESOLUTIONS = ['1024x576', '1024x600', '1024x768', '1152x864', '1280x720', '1280x768', '1280x800', '1280x960', '1280x1024', '1360x768', '1366x768', '1400x1050', '1440x900', '1600x900', '1600x1200', '1680x1050', '1920x1080'];
+const RESOLUTIONS = ['720x480', '1024x576', '1024x600', '1024x768', '1280x720', '1280x800', '1280x960', '1280x1024', '1366x768', '1400x900', '1680x1050', '1920x1080'];
+const RECOMMENDED_RES = '1280x800';
 
 const T = {
   en: {
@@ -25,9 +26,12 @@ const T = {
     nocd_name: 'No-CD', nocd_desc: 'The game starts without the CD. The "CD Not Required" messages are removed too. (Needs the game files in the game folder, no CD or image.)',
     colours_name: 'Coloured Attributes', colours_desc: 'Player attributes on the player screen get a colour by their value, from pale (low) to yellow, orange and red (high).',
     res_name: 'Screen Resolution', res_desc: 'Shows the game bigger than 800x600, in a window or full screen. The picture is stretched (the shape stays 4:3, black bars when the screen has another shape) and the mouse works as before. In a window the size must fit on your screen.',
+    flt_name: 'Scaling Filter', flt_none: 'Plain Stretch (No Filter)',
+    flt0: 'Bilinear (Any Resolution)', flt1: 'Bicubic (1280 x 800 And Bigger)', flt2: 'Lanczos (1280 x 960 And Bigger)', flt3: 'Bilinear + Sharpen (1024 x 768 To 1280 x 800)', flt4: 'Scale2x Edge Smoothing (1280 x 960 And Bigger)', flt5: 'Sharp Bilinear, Integer Pixels (1280 x 960 And Bigger)',
+    flt_desc: 'How the 800 x 600 picture is enlarged to the chosen size (needs a size other than 800 x 600). Adds the small file cm3smooth.dll next to the exe. The size in brackets is the one the filter is recommended for; at 720 x 480 every filter works as Bilinear.',
     smooth_name: 'Smooth Scaling', smooth_desc: 'Stretches the picture with a smooth (bilinear) filter instead of the plain stretch, so edges and letters look softer at big sizes. Adds the small file cm3smooth.dll next to the game; without it the game still works.',
     subs_name: 'Modern Substitutes', subs_desc: 'Every competition gets the same rules: how many players are named on the bench and how many substitutions a team may make (1 to 9). Only games you start afterwards use it, saved games keep their rules. For CM 98/99 only.', subs_named: 'Named On The Bench:', subs_used: 'Substitutions Allowed:',
-    res_orig: '800 x 600 (Original)', res_43: '(4:3, No Black Bars)', fonts_name: 'Original Fonts', fonts_desc: 'Version 1.5 changed the font files of this game (Sharper Text). This puts the original fonts back.', fonts_back: 'Put The Original Fonts Back',
+    res_orig: '800 x 600 (default)', res_rec: '(recommended)', fonts_name: 'Original Fonts', fonts_desc: 'Version 1.5 changed the font files of this game (Sharper Text). This puts the original fonts back.', fonts_back: 'Put The Original Fonts Back',
     idle99_desc: 'The + and - buttons (contracts, transfers) and the scroll arrows do not repeat too fast any more. (In 98/99 and 00/01 this patch also stops the game from using a whole CPU core while it waits; in 99/00 it does not.)',
     idle99_note: 'In 99/00 this only fixes the + and - buttons and the scroll arrows that repeat far too fast (the game is not told to use less processor time).',
     idle_name: 'Idle Sensitivity', idle_desc: 'The game stops using a whole CPU core while it waits, and the + and - buttons (contracts, transfers) do not repeat too fast any more.',
@@ -75,9 +79,12 @@ const T = {
     nocd_name: 'Χωρίς CD (No-CD)', nocd_desc: 'Το παιχνίδι ξεκινά χωρίς CD. Φεύγουν και τα μηνύματα «CD Not Required». (Θέλει τα αρχεία του παιχνιδιού στον φάκελο, όχι CD ή image.)',
     colours_name: 'Χρωματιστά Attributes', colours_desc: 'Τα attributes των παικτών στην οθόνη του παίκτη παίρνουν χρώμα ανάλογα με την τιμή, από ωχρό (χαμηλό) σε κίτρινο, πορτοκαλί και κόκκινο (υψηλό).',
     res_name: 'Ανάλυση Οθόνης', res_desc: 'Δείχνει το παιχνίδι μεγαλύτερο από 800x600, σε παράθυρο ή σε full screen. Η εικόνα τεντώνεται (το σχήμα μένει 4:3, μαύρες γραμμές όταν η οθόνη έχει άλλο σχήμα) και το ποντίκι δουλεύει όπως πριν. Στο παράθυρο το μέγεθος πρέπει να χωράει στην οθόνη σου.',
+    flt_name: 'Φίλτρο Μεγέθυνσης', flt_none: 'Απλό Τέντωμα (Χωρίς Φίλτρο)',
+    flt0: 'Bilinear (Κάθε Ανάλυση)', flt1: 'Bicubic (1280 x 800 Και Πάνω)', flt2: 'Lanczos (1280 x 960 Και Πάνω)', flt3: 'Bilinear + Sharpen (1024 x 768 Ως 1280 x 800)', flt4: 'Scale2x Εξομάλυνση Άκρων (1280 x 960 Και Πάνω)', flt5: 'Sharp Bilinear, Ακέραια Pixels (1280 x 960 Και Πάνω)',
+    flt_desc: 'Πώς μεγαλώνει η εικόνα 800 x 600 στο μέγεθος που διάλεξες (θέλει μέγεθος διαφορετικό από 800 x 600). Προσθέτει το μικρό αρχείο cm3smooth.dll δίπλα στο exe. Το μέγεθος στην παρένθεση είναι αυτό που προτείνεται για το φίλτρο· στα 720 x 480 κάθε φίλτρο δουλεύει σαν Bilinear.',
     smooth_name: 'Smooth Scaling', smooth_desc: 'Τεντώνει την εικόνα με ομαλό (bilinear) φίλτρο αντί για το απλό τέντωμα, ώστε οι άκρες και τα γράμματα να φαίνονται πιο απαλά σε μεγάλα μεγέθη. Προσθέτει το μικρό αρχείο cm3smooth.dll δίπλα στο παιχνίδι. Χωρίς αυτό το παιχνίδι δουλεύει κανονικά.',
     subs_name: 'Modern Substitutes', subs_desc: 'Όλα τα πρωταθλήματα και τα κύπελλα παίρνουν τους ίδιους κανόνες: πόσοι παίκτες δηλώνονται στον πάγκο και πόσες αλλαγές επιτρέπονται (1 έως 9). Το χρησιμοποιούν μόνο τα παιχνίδια που θα ξεκινήσεις μετά. Τα αποθηκευμένα κρατούν τους κανόνες τους. Μόνο για CM 98/99.', subs_named: 'Στον Πάγκο:', subs_used: 'Επιτρεπόμενες Αλλαγές:',
-    res_orig: '800 x 600 (Αρχική)', res_43: '(4:3, Χωρίς Μαύρες Γραμμές)', fonts_name: 'Αρχικά Fonts', fonts_desc: 'Η έκδοση 1.5 άλλαξε τα αρχεία γραμματοσειράς αυτού του παιχνιδιού (Sharper Text). Εδώ επιστρέφουν τα αρχικά.', fonts_back: 'Επαναφορά Των Αρχικών Fonts',
+    res_orig: '800 x 600 (προεπιλογή)', res_rec: '(προτείνεται)', fonts_name: 'Αρχικά Fonts', fonts_desc: 'Η έκδοση 1.5 άλλαξε τα αρχεία γραμματοσειράς αυτού του παιχνιδιού (Sharper Text). Εδώ επιστρέφουν τα αρχικά.', fonts_back: 'Επαναφορά Των Αρχικών Fonts',
     idle99_desc: 'Τα κουμπιά + και - (συμβόλαια, μεταγραφές) και τα βέλη scroll δεν τρέχουν πια πολύ γρήγορα. (Στα 98/99 και 00/01 αυτό το patch κάνει και το παιχνίδι να μη χρησιμοποιεί ολόκληρο πυρήνα επεξεργαστή όταν περιμένει· στο 99/00 όχι.)',
     idle99_note: 'Στο 99/00 διορθώνει μόνο τα κουμπιά + και - και τα βέλη scroll που τρέχουν πολύ γρήγορα (το παιχνίδι δεν ειδοποιείται να χρησιμοποιεί λιγότερο επεξεργαστή).',
     idle_name: 'Idle Sensitivity', idle_desc: 'Το παιχνίδι δεν χρησιμοποιεί ολόκληρο πυρήνα του επεξεργαστή όταν περιμένει και τα κουμπιά + και - (συμβόλαια, μεταγραφές) δεν τρέχουν πια πολύ γρήγορα.',
@@ -189,14 +196,14 @@ function render() {
     const on = f.resolution.state === 'on', locked = on && !canOff;
     const cur = on ? f.resolution.width + 'x' + f.resolution.height : '';
     const list = RESOLUTIONS.slice();
-    if (cur && !list.includes(cur)) list.push(cur);
-    const opts = '<option value="">' + esc(t('res_orig')) + '</option>' + list.map((r) => {
-      const [w, h] = r.split('x').map(Number);
-      return '<option value="' + r + '"' + (r === cur ? ' selected' : '') + '>' + w + ' x ' + h + (w * 3 === h * 4 ? ' ' + esc(t('res_43')) : '') + '</option>';
-    }).join('');
+    if (cur && cur !== '800x600' && !list.includes(cur)) list.push(cur);
+    const ropt = (r) => { const [w, h] = r.split('x').map(Number); return '<option value="' + r + '"' + (r === cur ? ' selected' : '') + '>' + w + ' x ' + h + (r === RECOMMENDED_RES ? ' ' + esc(t('res_rec')) : '') + '</option>'; };
+    const opts = ropt(list[0]) + '<option value=""' + (cur ? '' : ' selected') + '>' + esc(t('res_orig')) + '</option>' + list.slice(1).map(ropt).join('');
     html.push('<div class="opt"><div></div><div class="name">' + esc(t('res_name')) + pill(on ? 'on' : 'off') + '<select id="f_res"' + (locked ? ' disabled' : '') + '>' + opts + '</select></div>' +
       '<div class="desc">' + esc(t('res_desc')) + '</div>' + (locked ? '<div class="tagline warn">' + esc(t('lockedOn')) + '</div>' : '') + '</div>');
-    html.push('<div class="opt"><div><input type="checkbox" id="f_smooth"' + (on && f.resolution.smooth ? ' checked' : '') + (locked ? ' disabled' : '') + '></div><div class="name">' + esc(t('smooth_name')) + pill(on && f.resolution.smooth ? 'on' : 'off') + '</div><div class="desc">' + esc(t('smooth_desc')) + '</div></div>');
+    const curF = on ? (f.resolution.filter >= 0 ? f.resolution.filter : -1) : 0;
+    const fopts = '<option value="-1"' + (curF === -1 ? ' selected' : '') + '>' + esc(t('flt_none')) + '</option>' + [0, 1, 2, 3, 4, 5].map((n) => '<option value="' + n + '"' + (curF === n ? ' selected' : '') + '>' + esc(t('flt' + n)) + '</option>').join('');
+    html.push('<div class="opt"><div></div><div class="name">' + esc(t('flt_name')) + pill(on && f.resolution.smooth ? 'on' : 'off') + '<select id="f_filter"' + (locked ? ' disabled' : '') + '>' + fopts + '</select></div><div class="desc">' + esc(t('flt_desc')) + '</div></div>');
   }
   if (g === '9899' && f.subs && f.subs.state !== 'unsupported') {
     const on = f.subs.state === 'on', locked = on && !canOff;
@@ -271,7 +278,7 @@ function readWant() {
   w.speed = sp ? Number(sp.value) : null;
   const rs = $('f_res');
   w.resolution = null;
-  if (rs && rs.value) { const [rw, rh] = rs.value.split('x').map(Number); w.resolution = { width: rw, height: rh, smooth: !!($('f_smooth') && $('f_smooth').checked) }; }
+  if (rs && rs.value) { const [rw, rh] = rs.value.split('x').map(Number); w.resolution = { width: rw, height: rh, filter: $('f_filter') ? Number($('f_filter').value) : -1, smooth: !!($('f_filter') && Number($('f_filter').value) >= 0) }; }
   w.subs = null;
   if ($('f_subs') && $('f_subs').checked) w.subs = { named: Math.max(1, Math.min(9, parseInt($('f_subsN').value, 10) || 9)), used: Math.max(1, Math.min(9, parseInt($('f_subsU').value, 10) || 5)) };
   const fb = $('f_fontsBack');

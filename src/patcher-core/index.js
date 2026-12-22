@@ -39,7 +39,7 @@ function editsOf(feature, buf, info, want) {
 function stateOf(feature, buf, info) {
   if (feature === 'resolution') {
     const r = resolution.read(buf);
-    if (r) return { state: 'on', width: r.width, height: r.height, smooth: r.smooth };
+    if (r) return { state: 'on', width: r.width, height: r.height, smooth: r.smooth, filter: r.filter };
     const l = resolution.locate(buf);
     return l.error ? { state: 'unsupported', note: l.error } : { state: 'off' };
   }
@@ -103,7 +103,7 @@ function build(u8, want) {
   // the resolution adds a section to the exe, so it comes last (on top of all the other changes).
   const rw = want.resolution;
   if (rw && rw.width && rw.height) {
-    try { const r = resolution.apply(buf, rw.width, rw.height, !!rw.smooth); buf = r.buf; edits.push({ feature: 'resolution', off: r.hooks.win1, old: Buffer.alloc(0), nw: Buffer.alloc(0), label: `resolution ${rw.width}x${rw.height}` }); }
+    try { const r = resolution.apply(buf, rw.width, rw.height, typeof rw.filter === 'number' ? rw.filter : !!rw.smooth); buf = r.buf; edits.push({ feature: 'resolution', off: r.hooks.win1, old: Buffer.alloc(0), nw: Buffer.alloc(0), label: `resolution ${rw.width}x${rw.height}` }); }
     catch (e) { notes.push({ feature: 'resolution', error: e.message }); }
   }
   return { buf, edits, notes, info };
