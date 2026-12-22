@@ -32,16 +32,17 @@ typedef HRESULT(__stdcall *RelDCFn)(void *, HANDLE);
 /* Optional hooks of cm3text.dll (Modern Text, written in another part of this project). They are looked up each time until
  * the dll is loaded; when it is not there nothing is called. */
 typedef int(__stdcall *BeginFn)(void *);
+typedef int(__stdcall *BeginRectFn)(void *, const RECT *);
 typedef u32 *(__stdcall *GetBufFn)(int, int);
 typedef void(__stdcall *DrawFn)(int, int);
 typedef void(__stdcall *EndFn)(void *);
-static BeginFn t_begin; static GetBufFn t_buf; static DrawFn t_draw; static EndFn t_end;
+static BeginRectFn t_beginrect; static BeginFn t_begin; static GetBufFn t_buf; static DrawFn t_draw; static EndFn t_end;
 static void find_text(void) {
   if (t_begin && t_buf && t_draw && t_end) return;
   HANDLE m = GetModuleHandleA("cm3text.dll"); if (!m) return;
   BeginFn b = (BeginFn)GetProcAddress(m, "CmtBeginStretch"); GetBufFn g = (GetBufFn)GetProcAddress(m, "CmtGetBuffer");
   DrawFn d = (DrawFn)GetProcAddress(m, "CmtDrawText"); EndFn e = (EndFn)GetProcAddress(m, "CmtEndStretch");
-  if (b && g && d && e) { t_begin = b; t_buf = g; t_draw = d; t_end = e; }
+  if (b && g && d && e) { t_beginrect = (BeginRectFn)GetProcAddress(m, "CmtBeginStretchRect"); t_begin = b; t_buf = g; t_draw = d; t_end = e; }
 }
 
 static u32 *g_draw;
@@ -61,7 +62,7 @@ static HRESULT __stdcall do_smooth(void *dst, RECT *dr, void *src, RECT *sr, DWO
   struct { u32 words[27]; } desc; u32 *d = desc.words; for (int i = 0; i < 27; i++) d[i] = 0; d[0] = 108;
   void **svt = *(void ***)src;
   find_text();
-  int began = t_begin ? t_begin(src) : 0;
+  int began = t_begin ? (t_beginrect ? t_beginrect(src, sr) : t_begin(src)) : 0;
   if (((LockFn)svt[25])(src, 0, d, 1 | 0x10, 0) != 0) { if (began) t_end(src); return 0; } /* DDLOCK_WAIT | DDLOCK_READONLY */
   u32 W = d[3], H = d[2], pitch = d[4]; u8 *surf = (u8 *)d[9]; u32 bits = d[21], gmask = d[23];
   int ok = surf && (bits == 16 || bits == 32) && W >= 2 && H >= 2 && sr->left >= 0 && sr->top >= 0 && sr->right <= (long)W && sr->bottom <= (long)H;

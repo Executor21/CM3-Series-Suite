@@ -35,8 +35,9 @@ for vt, obj in ((VT_SRC, OBJ_SRC), (VT_DST, OBJ_DST)):
     for idx, nm in ((5, 'Blt'), (17, 'DDGetDC'), (25, 'Lock'), (26, 'RelDC'), (32, 'Unlock')):
         mu.mem_write(vt + idx * 4, struct.pack('<I', mkfake(nm)))
 TEXTBUF = HEAP + 0x800000
-textfn = {n: mkfake(n) for n in ('CmtBeginStretch', 'CmtGetBuffer', 'CmtDrawText', 'CmtEndStretch')}
-state = {'log': [], 'drawn': None, 'style': 0xC00000}
+textfn = {n: mkfake(n) for n in ('CmtBeginStretchRect', 'CmtBeginStretch', 'CmtGetBuffer', 'CmtDrawText', 'CmtEndStretch')}
+import os
+state = {'rect': bool(os.environ.get('RECT')), 'log': [], 'drawn': None, 'style': 0xC00000}
 def rd(a): return struct.unpack('<I', mu.mem_read(a, 4))[0]
 def hook(mu_, addr, size, ud):
     esp = mu.reg_read(UC_X86_REG_ESP)
@@ -48,8 +49,9 @@ def hook(mu_, addr, size, ud):
     elif name == 'GetModuleHandleA': r = 0x777 if state.get('text') else 0; pop = 4
     elif name == 'GetProcAddress':
         nm = bytes(mu.read_str(args[1])) if False else bytes(mu.mem_read(args[1], 20)).split(b'\0')[0].decode()
-        r = textfn[nm]; pop = 8
+        r = textfn[nm] if (nm != 'CmtBeginStretchRect' or state.get('rect')) else 0; pop = 8
     elif name in ('CmtBeginStretch', 'CmtEndStretch'): pop = 4; r = 1 if name == 'CmtBeginStretch' else 0
+    elif name == 'CmtBeginStretchRect': pop = 8; r = 1
     elif name == 'CmtGetBuffer': pop = 8; r = TEXTBUF if state.get('buf', True) else 0
     elif name == 'CmtDrawText': pop = 8
     elif name == 'GetActiveWindow': r = 0x1234
@@ -105,7 +107,7 @@ call((0, 0, 100, 100), (0, 0, 900, 700)); print('fallback:', state['log'])
 assert 'realBlt' in state['log']
 # with the text dll present: order Begin, Lock, GetBuffer, DrawText, Unlock, End, then drawing from the text buffer
 state['text'] = True; state['style'] = 0xC00000
-call((0, 0, 160, 120), (0, 0, 800, 600)); lg = [x for x in state['log'] if x.startswith('Cmt') or x in ('Lock', 'Unlock', 'SetDIBitsToDevice')]
+call((0, 0, 160, 120), (0, 0, 800, 600)); lg = [x for x in state['log'] if x.startswith('Cmt') or x in ('Lock', 'Unlock', 'SetDIBitsToDevice')]; lg = [('CmtBeginStretch' if x == 'CmtBeginStretchRect' else x) for x in lg]
 print('text:', lg); assert lg == ['CmtBeginStretch', 'Lock', 'CmtGetBuffer', 'CmtDrawText', 'Unlock', 'CmtEndStretch', 'SetDIBitsToDevice'], lg
 assert state['drawn'][9] == TEXTBUF, hex(state['drawn'][9])
 state['buf'] = False; call((0, 0, 160, 120), (0, 0, 800, 600)); lg = [x for x in state['log'] if x.startswith('Cmt') or x in ('Lock', 'Unlock')]
