@@ -3,3 +3,4 @@ dist/
 src/renderer/core.bundle.js
 *.bak
 tools/smooth/build/
+__pycache__/
