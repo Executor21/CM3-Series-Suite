@@ -258,7 +258,6 @@ ipcMain.handle('choose-dir', async (e, initial) => {
 const patchfile = require('./src/patcher-core/patchfile');
 const fonts = require('./src/patcher-core/fonts');
 const resolutionCore = require('./src/patcher-core/resolution');
-const modernCore = require('./src/patcher-core/modernText');
 const backupPath = (exe) => exe + '.original.bak';
 const customPath = (exe) => exe + '.patchfiles.json';
 const readCustom = (exe) => { try { return JSON.parse(fs.readFileSync(customPath(exe), 'utf8')); } catch (e) { return []; } };
@@ -275,12 +274,7 @@ function describe(exe) {
   if (!st) return { ok: false, error: 'notGame' };
   const base = findBase(exe, buf);
   return { ok: true, path: exe, size: buf.length, md5: st.md5, game: { id: st.game.id, name: st.game.name, short: st.game.short },
-    knownBuild: !!st.build, original: st.original, hasBase: !!base, hasBackup: fs.existsSync(backupPath(exe)), features: st.features, fonts: fonts.status(exe), modernFont: modernFontOf(exe) };
-}
-// the font that cm3text.ini next to the exe names (Modern Text)
-function modernFontOf(exe) {
-  try { const m = /^\s*font\s*=\s*(.+?)\s*$/mi.exec(fs.readFileSync(path.join(path.dirname(exe), modernCore.INI_NAME), 'utf8')); if (m) return m[1]; } catch (e) { /* none */ }
-  return 'Arial';
+    knownBuild: !!st.build, original: st.original, hasBase: !!base, hasBackup: fs.existsSync(backupPath(exe)), features: st.features, fonts: fonts.status(exe) };
 }
 ipcMain.handle('exe:choose', async (e) => {
   const s = readSettings();
@@ -342,16 +336,6 @@ ipcMain.handle('exe:apply', (_e, exe, want) => {
       if (want.resolution && want.resolution.smooth) fs.writeFileSync(dllPath, fs.readFileSync(path.join(__dirname, 'src', 'patcher-core', 'cm3smooth.dll')));
       else if (fs.existsSync(dllPath)) fs.unlinkSync(dllPath);
     } catch (err) { r.notes.push({ feature: 'smooth scaling', error: friendly(err) }); }
-    // Modern Text: the game loads cm3text.dll from its own folder and reads its font from cm3text.ini
-    try {
-      const dir = path.dirname(exe), dllPath = path.join(dir, modernCore.DLL_NAME), iniPath = path.join(dir, modernCore.INI_NAME);
-      const ok = want.modernText && !r.notes.some((n) => n.feature === 'modernText');
-      if (ok) {
-        fs.writeFileSync(dllPath, fs.readFileSync(path.join(__dirname, 'src', 'patcher-core', 'cm3text.dll')));
-        const face = String(want.modernText.font || 'Arial').replace(/[\r\n\[\]=]/g, '').slice(0, 31) || 'Arial';
-        fs.writeFileSync(iniPath, '[text]\r\nenabled=1\r\nfont=' + face + '\r\ncleartype=0\r\n');
-      } else if (!want.modernText && fs.existsSync(dllPath)) fs.unlinkSync(dllPath);
-    } catch (err) { r.notes.push({ feature: 'modern text', error: friendly(err) }); }
     if (want.fonts === 'off') { try { fonts.restore(exe); } catch (err) { r.notes.push({ feature: 'fonts', error: friendly(err) }); } }
     // the game must know its own folder: game.cfg is corrected at the same time (its old copy is kept as game.cfg.bak)
     let cfgFixed = false;

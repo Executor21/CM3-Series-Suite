@@ -48,9 +48,8 @@ const asBuffer = (u8) => Buffer.from(u8.buffer, u8.byteOffset, u8.length);
 function identify(buf) {
   const b = asBuffer(buf);
   const res = require('./resolution').read(b);
-  const txt = require('./modernText').read(b);
-  // a resolution or Modern Text patch adds a section: the size of the exe before it counts (the resolution patch is put in first)
-  const size = res && res.originalSize ? res.originalSize : txt && txt.originalSize ? txt.originalSize : b.length;
+  // a resolution patch adds a section: the size of the exe before it counts (the resolution patch is put in first)
+  const size = res && res.originalSize ? res.originalSize : b.length;
   for (const g of games) {
     if (b.indexOf(g.cdText) < 0) continue;
     const build = g.builds.find(x => x.size === size) || null;

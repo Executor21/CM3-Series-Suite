@@ -1,19 +1,11 @@
 # Changelog
 
 ## 2.0 (2026-12-22)
-(The Modern Text parts were first tried as 1.9 to 1.11; version numbers have one digit after the dot from now on.)
 - **Patcher: Remove The Foreign Player Limit works now** (all three games, any build where the function is found). Before, only the default limit of 3 was changed (a byte taken from Nick+Co's cm3 exe), which did nothing for competitions that carry their own rule from the database. Now the function that turns a competition's rule bytes into the rule record (foreign / non-EU limit in the match squad) returns "no rule" at once (`pop ecx; pop esi; add esp,0x2c; ret 8` after the record is cleared), so the squad check, team selection and the competition screen never see a limit. Found by code pattern in 98/99 (0x319004), 99/00 (0x3b0184) and 00/01 (0x458944); the patched function checked in a CPU emulator (record type 0, stack balanced).
-
-- **Modern Text**: the first letters of a text are no longer cut at the left edge (the clip is wider); letters such as ø, å, é are shown right on every Windows (the game's texts are Windows-1252, a Greek system showed ψ for ø); the text goes to the game's main window (the biggest visible window of the game), not to a small window that may open while a picture loads. `debug=1` under `[text]` in cm3text.ini writes cm3text.log (one line per picture update).
-
-- **Modern Text**: letters no longer have uneven extra gaps ("Ja pa n"). The text keeps its start position but uses the TrueType font's own letter spacing; only a text that would be wider than the game's own is squeezed to the game's letter positions. `gamespacing=1` under `[text]` in cm3text.ini brings back the game's positions for every letter.
-
-- **Patcher: Modern Text** (an option next to Screen Resolution, needs a size bigger than 800x600): the game's text is drawn again with a sharp TrueType font (Arial by default, a list of other fonts) at the real screen resolution, on top of the stretched picture, so letters stay crisp at big sizes. All three games. How it works: the Patcher adds a section `.cm3txt` to the exe whose code wraps the game's DrawString routine and loads our own `cm3text.dll` (source in `tools/text`, built with `tools/text/build.sh`; the Patcher writes it and `cm3text.ini` next to the game). The DLL remembers every string with its font, colour and letter positions, puts the clean background back under the text before the picture is stretched, and draws the text again afterwards (also when Smooth Scaling is on: `cm3smooth.dll` calls four functions of `cm3text.dll`). If the DLL is missing or cannot be loaded the game uses its own text. The idea comes from Scottapotamus (CM3 Utils); the code is new. Tried in the games on Windows; also checked in a CPU emulator (`tools/text/emu_hook.py`) and on Linux with a fake DirectDraw and GDI (`tools/text/run_host_test.sh`).
-- No Clear button and no attribute highlights (not wanted).
 
 ## 1.8 (2026-12-22)
 - **Screen Resolution** list now ends at 1920x1080 (no bigger sizes).
-- `cm3smooth.dll` has four optional calls into `cm3text.dll` (Modern Text, if that dll is loaded): `CmtBeginStretch`, `CmtGetBuffer`, `CmtDrawText`, `CmtEndStretch`. Without that dll nothing changes.
+- `cm3smooth.dll` has four optional calls into another dll (not used any more): `CmtBeginStretch`, `CmtGetBuffer`, `CmtDrawText`, `CmtEndStretch`. Without that dll nothing changes.
 
 ## 1.7 (2026-12-22)
 - **Patcher: Smooth Scaling** (an option of Screen Resolution): the game's 800x600 picture is stretched with a smooth bilinear filter instead of the plain stretch. It uses a small DLL of our own, `cm3smooth.dll` (source in `tools/smooth`, built with `tools/smooth/build.sh`), that the Patcher writes next to the game. If the DLL is missing the game uses its own stretch. The idea of filtering the stretched picture comes from Scottapotamus (CM3 Utils); the code is new.

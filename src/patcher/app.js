@@ -1,7 +1,6 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
 let LANG = 'en', EXE = null, ST = null, BUSY = false;
-const MODERN_FONTS = ['Arial', 'Segoe UI', 'Tahoma', 'Verdana', 'Calibri', 'Trebuchet MS', 'Georgia'];
 const RESOLUTIONS = ['1024x576', '1024x600', '1024x768', '1152x864', '1280x720', '1280x768', '1280x800', '1280x960', '1280x1024', '1360x768', '1366x768', '1400x1050', '1440x900', '1600x900', '1600x1200', '1680x1050', '1920x1080'];
 
 const T = {
@@ -27,7 +26,6 @@ const T = {
     colours_name: 'Coloured Attributes', colours_desc: 'Player attributes on the player screen get a colour by their value, from pale (low) to yellow, orange and red (high).',
     res_name: 'Screen Resolution', res_desc: 'Shows the game bigger than 800x600, in a window or full screen. The picture is stretched (the shape stays 4:3, black bars when the screen has another shape) and the mouse works as before. In a window the size must fit on your screen.',
     smooth_name: 'Smooth Scaling', smooth_desc: 'Stretches the picture with a smooth (bilinear) filter instead of the plain stretch, so edges and letters look softer at big sizes. Adds the small file cm3smooth.dll next to the game; without it the game still works.',
-    mt_name: 'Modern Text', mt_desc: 'The game\'s text is drawn again with a sharp TrueType font at the real screen resolution, on top of the stretched picture, so letters stay crisp at big sizes. Needs a screen resolution bigger than 800x600. Adds the small files cm3text.dll and cm3text.ini next to the game (the font name is written in the ini file); without them the game still works. Idea: Scottapotamus (CM3 Utils).', mt_font: 'Font:', mt_needRes: 'Choose a screen resolution first.',
     subs_name: 'Modern Substitutes', subs_desc: 'Every competition gets the same rules: how many players are named on the bench and how many substitutions a team may make (1 to 9). Only games you start afterwards use it, saved games keep their rules. For CM 98/99 only.', subs_named: 'Named On The Bench:', subs_used: 'Substitutions Allowed:',
     res_orig: '800 x 600 (Original)', res_43: '(4:3, No Black Bars)', fonts_name: 'Original Fonts', fonts_desc: 'Version 1.5 changed the font files of this game (Sharper Text). This puts the original fonts back.', fonts_back: 'Put The Original Fonts Back',
     idle99_desc: 'The + and - buttons (contracts, transfers) and the scroll arrows do not repeat too fast any more. (In 98/99 and 00/01 this patch also stops the game from using a whole CPU core while it waits; in 99/00 it does not.)',
@@ -78,7 +76,6 @@ const T = {
     colours_name: 'Χρωματιστά Attributes', colours_desc: 'Τα attributes των παικτών στην οθόνη του παίκτη παίρνουν χρώμα ανάλογα με την τιμή, από ωχρό (χαμηλό) σε κίτρινο, πορτοκαλί και κόκκινο (υψηλό).',
     res_name: 'Ανάλυση Οθόνης', res_desc: 'Δείχνει το παιχνίδι μεγαλύτερο από 800x600, σε παράθυρο ή σε full screen. Η εικόνα τεντώνεται (το σχήμα μένει 4:3, μαύρες γραμμές όταν η οθόνη έχει άλλο σχήμα) και το ποντίκι δουλεύει όπως πριν. Στο παράθυρο το μέγεθος πρέπει να χωράει στην οθόνη σου.',
     smooth_name: 'Smooth Scaling', smooth_desc: 'Τεντώνει την εικόνα με ομαλό (bilinear) φίλτρο αντί για το απλό τέντωμα, ώστε οι άκρες και τα γράμματα να φαίνονται πιο απαλά σε μεγάλα μεγέθη. Προσθέτει το μικρό αρχείο cm3smooth.dll δίπλα στο παιχνίδι. Χωρίς αυτό το παιχνίδι δουλεύει κανονικά.',
-    mt_name: 'Modern Text', mt_desc: 'Το κείμενο του παιχνιδιού ζωγραφίζεται ξανά με καθαρή γραμματοσειρά TrueType στην πραγματική ανάλυση της οθόνης, πάνω από την τεντωμένη εικόνα, ώστε τα γράμματα να μένουν καθαρά σε μεγάλα μεγέθη. Θέλει ανάλυση οθόνης μεγαλύτερη από 800x600. Προσθέτει τα μικρά αρχεία cm3text.dll και cm3text.ini δίπλα στο παιχνίδι (το όνομα της γραμματοσειράς γράφεται στο ini). Χωρίς αυτά το παιχνίδι δουλεύει κανονικά. Ιδέα: Scottapotamus (CM3 Utils).', mt_font: 'Γραμματοσειρά:', mt_needRes: 'Διάλεξε πρώτα ανάλυση οθόνης.',
     subs_name: 'Modern Substitutes', subs_desc: 'Όλα τα πρωταθλήματα και τα κύπελλα παίρνουν τους ίδιους κανόνες: πόσοι παίκτες δηλώνονται στον πάγκο και πόσες αλλαγές επιτρέπονται (1 έως 9). Το χρησιμοποιούν μόνο τα παιχνίδια που θα ξεκινήσεις μετά. Τα αποθηκευμένα κρατούν τους κανόνες τους. Μόνο για CM 98/99.', subs_named: 'Στον Πάγκο:', subs_used: 'Επιτρεπόμενες Αλλαγές:',
     res_orig: '800 x 600 (Αρχική)', res_43: '(4:3, Χωρίς Μαύρες Γραμμές)', fonts_name: 'Αρχικά Fonts', fonts_desc: 'Η έκδοση 1.5 άλλαξε τα αρχεία γραμματοσειράς αυτού του παιχνιδιού (Sharper Text). Εδώ επιστρέφουν τα αρχικά.', fonts_back: 'Επαναφορά Των Αρχικών Fonts',
     idle99_desc: 'Τα κουμπιά + και - (συμβόλαια, μεταγραφές) και τα βέλη scroll δεν τρέχουν πια πολύ γρήγορα. (Στα 98/99 και 00/01 αυτό το patch κάνει και το παιχνίδι να μη χρησιμοποιεί ολόκληρο πυρήνα επεξεργαστή όταν περιμένει· στο 99/00 όχι.)',
@@ -201,13 +198,6 @@ function render() {
       '<div class="desc">' + esc(t('res_desc')) + '</div>' + (locked ? '<div class="tagline warn">' + esc(t('lockedOn')) + '</div>' : '') + '</div>');
     html.push('<div class="opt"><div><input type="checkbox" id="f_smooth"' + (on && f.resolution.smooth ? ' checked' : '') + (locked ? ' disabled' : '') + '></div><div class="name">' + esc(t('smooth_name')) + pill(on && f.resolution.smooth ? 'on' : 'off') + '</div><div class="desc">' + esc(t('smooth_desc')) + '</div></div>');
   }
-  if (f.modernText && f.modernText.state !== 'unsupported' && f.resolution && f.resolution.state !== 'unsupported') {
-    const on = f.modernText.state === 'on', locked = on && !canOff, cur = ST.modernFont || 'Arial';
-    const faces = MODERN_FONTS.slice(); if (!faces.includes(cur)) faces.push(cur);
-    const fopts = faces.map((n) => '<option value="' + esc(n) + '"' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>').join('');
-    html.push('<div class="opt"><div><input type="checkbox" id="f_modern"' + (on ? ' checked' : '') + (locked ? ' disabled' : '') + '></div><div class="name">' + esc(t('mt_name')) + pill(on ? 'on' : 'off') + '</div><div class="desc">' + esc(t('mt_desc')) + '<br>' +
-      esc(t('mt_font')) + ' <select id="f_modernFont"' + (locked ? ' disabled' : '') + '>' + fopts + '</select></div></div>');
-  }
   if (g === '9899' && f.subs && f.subs.state !== 'unsupported') {
     const on = f.subs.state === 'on', locked = on && !canOff;
     const nums = (id, v) => '<input type="number" id="' + id + '" min="1" max="9" value="' + v + '"' + (locked ? ' disabled' : '') + ' style="width:56px">';
@@ -282,8 +272,6 @@ function readWant() {
   const rs = $('f_res');
   w.resolution = null;
   if (rs && rs.value) { const [rw, rh] = rs.value.split('x').map(Number); w.resolution = { width: rw, height: rh, smooth: !!($('f_smooth') && $('f_smooth').checked) }; }
-  w.modernText = null;
-  if (w.resolution && $('f_modern') && $('f_modern').checked) w.modernText = { font: $('f_modernFont') ? $('f_modernFont').value : 'Arial' };
   w.subs = null;
   if ($('f_subs') && $('f_subs').checked) w.subs = { named: Math.max(1, Math.min(9, parseInt($('f_subsN').value, 10) || 9)), used: Math.max(1, Math.min(9, parseInt($('f_subsU').value, 10) || 5)) };
   const fb = $('f_fontsBack');
