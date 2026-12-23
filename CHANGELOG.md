@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.1 (2026-12-23)
+- **Fix:** a player with a random potential ability (-1 or -2) was shown as 65535 or 65534 in Scout and the Save Game Editor. It is now shown as -1 or -2, and a save you do not change there is written back unchanged.
+
 ## 2.0 (2026-12-22)
 - **Patcher: Scaling Filter** replaces the Smooth Scaling box: Bilinear, Bicubic, Lanczos, Bilinear + Sharpen, Scale2x Edge Smoothing and Sharp Bilinear (integer pixels), or the plain stretch. Each name says for which resolution it is recommended. Own code in `cm3smooth.dll`.
 - **Patcher: Screen Resolution** list is now 720 x 480, 800 x 600 (default), 1024 x 576, 1024 x 600, 1024 x 768, 1280 x 720, 1280 x 800 (recommended), 1280 x 960, 1280 x 1024, 1366 x 768, 1400 x 900, 1680 x 1050 and 1920 x 1080.

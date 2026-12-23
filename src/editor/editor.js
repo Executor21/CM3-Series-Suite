@@ -698,7 +698,7 @@
 
   // ------------------------------------------------------------------ boot
   async function about() {
-    await ask('CM3 Series Suite - Save Editor\nVersion 2.0\n\nEdits the saved games of Championship Manager 98/99, 99/00 and 00/01: players, staff, contracts, clubs and their money, nations (EU members), referees, injuries and fitness, likes and dislikes, Europe registration, with Terminate Contract and Custom Command.\n\nThis tool is open source: https://github.com/Executor21/CM3-Series-Suite\n\n© 2026 Executor21', ['OK']);
+    await ask('CM3 Series Suite - Save Editor\nVersion 2.1\n\nEdits the saved games of Championship Manager 98/99, 99/00 and 00/01: players, staff, contracts, clubs and their money, nations (EU members), referees, injuries and fitness, likes and dislikes, Europe registration, with Terminate Contract and Custom Command.\n\nThis tool is open source: https://github.com/Executor21/CM3-Series-Suite\n\n© 2026 Executor21', ['OK']);
   }
   function editClub() {
     if (!needDb()) return;

@@ -744,7 +744,7 @@
   function showAbout() {
     openDialog('About CM3 Series Suite - Scout', el('div', { style: 'width:420px;line-height:1.55' },
       el('b', { text: 'CM3 Series Suite - Scout' }), el('br'),
-      'Version 2.0', el('br'), el('br'),
+      'Version 2.1', el('br'), el('br'),
       'Scouting for the saved games and the databases (Data folders) of Championship Manager 98/99, 99/00 and 00/01.', el('br'), el('br'),
       'Free and open source software (MIT license): everyone can take the code.', el('br'),
       el('a', { href: 'https://github.com/Executor21/CM3-Series-Suite', target: '_blank', text: 'github.com/Executor21/CM3-Series-Suite' }), el('br'), el('br'),

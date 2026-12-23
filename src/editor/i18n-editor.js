@@ -80,7 +80,7 @@ window.I18N.add({
   [/^Saved\. Written: (\d+) players, (\d+) staff records, (\d+) non players, (\d+) contracts, (\d+) clubs, (\d+) nations, and (\d+) other changes\.$/i, (a, b, c, d, e, f, g) => `Αποθηκεύτηκε. Γράφτηκαν: ${a} παίκτες, ${b} εγγραφές προσωπικού, ${c} μη-παίκτες, ${d} συμβόλαια, ${e} σύλλογοι, ${f} έθνη και ${g} άλλες αλλαγές.`],
   [/^The game folder inside the saved game was set to (.+) \((\d+) places\)\.$/i, (p, n) => `Ο φάκελος του παιχνιδιού μέσα στο saved game ορίστηκε σε ${p} (${n} θέσεις).`],
   [/^The file was read back and checked\. Keep the original saved game; if you saved over it, a copy was made next to it as \.sav\.bak\.$/i, 'Το αρχείο διαβάστηκε ξανά και ελέγχθηκε. Κράτα το αρχικό saved game· αν αποθήκευσες πάνω του, φτιάχτηκε αντίγραφο δίπλα του ως .sav.bak.'],
-  [/^CM3 Series Suite - Save Editor$/, 'CM3 Series Suite - Save Editor'], [/^Version 2\.0$/, 'Έκδοση 2.0'],
+  [/^CM3 Series Suite - Save Editor$/, 'CM3 Series Suite - Save Editor'], [/^Version 2\.1$/, 'Έκδοση 2.1'],
   [/^Edits the saved games of Championship Manager 98\/99, 99\/00 and 00\/01: .*$/i, 'Επεξεργάζεται τα saved games των Championship Manager 98/99, 99/00 και 00/01: παίκτες, προσωπικό, συμβόλαια, συλλόγους και τα οικονομικά τους, έθνη (μέλη ΕΕ), διαιτητές, τραυματισμούς και φυσική κατάσταση, αγαπημένα και αντιπαθή, δήλωση στην Ευρώπη, με Λήξη Συμβολαίου και Μαζική Επεξεργασία.'],
   [/^This tool is open source: (.*)$/i, (u) => `Αυτό το εργαλείο είναι ανοιχτού κώδικα: ${u}`],
 ]);

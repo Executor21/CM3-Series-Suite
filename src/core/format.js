@@ -247,6 +247,7 @@ function readRows(u8, rec, from = 0, to = null, stride = 0) {
       else if (d.ptrs !== undefined) { const a = new Array(d.ptrs); for (let i = 0; i < d.ptrs; i++) a[i] = v.getInt32(at + 4 * i, true); o[f.name] = a; }
       else if (d.bytes !== undefined) o[f.name] = u8.slice(at, at + d.bytes);
       else o[f.name] = rd[d.kind](v, at);
+      if (f.name === 'PotentialAbility' && o[f.name] > 32767) o[f.name] -= 65536;   // -1 / -2 = random PA, stored as 65535 / 65534
     }
     out[r - from] = o;
   }
