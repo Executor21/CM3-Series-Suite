@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.5
+- **Scout, Show Negative PA:** two boxes, -2 and -1, choose the players with a random potential ability in Player Search; tick one or both. They are there only when a database is open: in a saved game the game has already given every player his number. The Potential Ability boxes go from 0 to 200 again.
+  - Ticked with the range at 0 - 200: only these players. Ticked with another range (e.g. 150 - 200): the players of the range and these. Nothing ticked: a changed range leaves them out.
+- **Scout, Clear** (was Reset) in Player Search removes all the filters at once, for good: they do not come back after Cancel.
+- Built on cm0102-core 1.5.
+
 ## 2.4
 - **Scout, fix:** Player Search found no player with a random potential ability (-1 or -2) when a database was open. The Potential Ability boxes now go from -2 to 200.
 - **Scout, fix:** dates in January and February of leap years were shown one day early; the nations and the division of the search are found again by name in another file; Cancel in the search window forgets what was typed.

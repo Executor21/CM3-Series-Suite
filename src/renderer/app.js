@@ -239,7 +239,7 @@
     if (width) dlg.style.width = width + 'px';
     const btns = el('div', { class: 'dlgButtons' });
     for (const b of buttons) {
-      btns.append(el('button', { class: 'btn' + (b.def ? ' def' : ''), type: 'button', onclick: () => { if (b.onClick && b.onClick() === false) return; if (!b.keepOpen) dlg.close(b.value || 'ok'); } }, b.label));
+      btns.append(el('button', { class: 'btn' + (b.def ? ' def' : ''), type: 'button', ...(b.title ? { title: b.title } : {}), onclick: () => { if (b.onClick && b.onClick() === false) return; if (!b.keepOpen) dlg.close(b.value || 'ok'); } }, b.label));
     }
     dlg.append(el('div', { class: 'dlgTitle', text: title }), el('div', { class: 'dlgBody' }, body), btns);
     dlg.addEventListener('close', () => { dlg.remove(); if (onClose) onClose(dlg.returnValue); });
@@ -284,7 +284,10 @@
       ['sweeper', 'Sweeper'], ['defensiveMidfielder', 'Def. Midfielder'], ['attackingMidfielder', 'Att. Midfielder'],
       ['leftSide', 'Left Side'], ['central', 'Central'], ['rightSide', 'Right Side'], ['wingBack', 'Wing Back'], ['freeRole', 'Free Role']];
     F.pos = {}; for (const [k, l] of posDefs) F.pos[k] = check(l);
-    F.ability = range('Ability:', 0, 200, [0, 200]); F.potential = range('Potential Ability:', -2, 200, [-2, 200]); F.potential.row.title = '-1 and -2 are random potentials: the game gives the number when a new game starts'; F.scout = range('Scout Rating:', 0, 100, [0, 100]); F.bestRole = range('Best Role Rating:', 0, 100, [0, 100]);
+    F.ability = range('Ability:', 0, 200, [0, 200]); F.potential = range('Potential Ability:', 0, 200, [0, 200]); F.scout = range('Scout Rating:', 0, 100, [0, 100]); F.bestRole = range('Best Role Rating:', 0, 100, [0, 100]);
+    // Random potentials exist only in a database: with a saved game open the boxes are not there
+    F.minus2 = check('-2'); F.minus1 = check('-1');
+    F.negative = el('div', { class: 'frow', id: 'negativePa', title: 'The game gives these players a random potential when a new game starts, higher for -2 than for -1. With the Potential Ability boxes at 0 - 200 only the ticked ones are found.' }, el('label', { class: 'lbl', text: 'Show Negative PA:' }), F.minus2.row, F.minus1.row);
     const ROLE_LABELS = ['Goalkeeper:', 'Defender:', 'Wing Back:', 'Def. Midfielder:', 'Midfielder:', 'Winger:', 'Att. Midfielder:', 'Forward:', 'Striker:'];
     F.roles = ROLE_LABELS.map((t) => range(t, 0, 100, [0, 100]));
     F.homeRep = range('Home Reputation', 0, 10000, [0, 10000]); F.currentRep = range('Current Reputation', 0, 10000, [0, 10000]);
@@ -312,7 +315,7 @@
           el('div', {}, ...['leftSide', 'central', 'rightSide'].map((k) => F.pos[k].row), el('label', { style: 'visibility:hidden;padding-bottom:4px' }, '\u00a0'), el('div', { class: 'posGap' }),
             ...['wingBack', 'freeRole'].map((k) => F.pos[k].row))))),
       el('div', {},
-        fs('Ability', F.ability.row, F.potential.row, F.scout.row, F.bestRole.row),
+        fs('Ability', F.ability.row, F.potential.row, db.kind === 'database' ? F.negative : null, F.scout.row, F.bestRole.row),
         fs('Reputation', F.homeRep.row, F.currentRep.row, F.worldRep.row, F.clubRep.row)));
     const contract = el('div', { class: 'cols' },
       el('div', {},
@@ -338,7 +341,7 @@
       const c = S.defaultCriteria();
       c.name = F.name.value.trim(); c.age = F.age.get(); c.nation = idx(F.nation); c.euNational = F.eu.i.checked; c.based = idx(F.based); c.division = idx(F.division);
       for (const k of Object.keys(F.pos)) c.pos[k] = F.pos[k].i.checked;
-      c.ability = F.ability.get(); c.potential = F.potential.get(); c.scoutRating = F.scout.get(); c.bestRole = F.bestRole.get(); c.roles = F.roles.map((r) => r.get());
+      c.ability = F.ability.get(); c.potential = F.potential.get(); c.negativePotential = { minus2: F.minus2.i.checked, minus1: F.minus1.i.checked }; c.scoutRating = F.scout.get(); c.bestRole = F.bestRole.get(); c.roles = F.roles.map((r) => r.get());
       c.homeRep = F.homeRep.get(); c.currentRep = F.currentRep.get(); c.worldRep = F.worldRep.get(); c.clubRep = F.clubRep.get();
       c.contract = idx(F.contract); c.bosman = F.bosman.i.checked; c.notTransferArranged = F.notArranged.i.checked;
       c.nonPromotion = { on: F.nonPromo.i.checked, active: F.nonPromoA.i.checked };
@@ -353,7 +356,7 @@
     F.write = (c) => {
       F.name.value = c.name; F.age.set(c.age); F.nation.value = c.nation; F.eu.i.checked = c.euNational; F.based.value = c.based; F.division.value = c.division;
       for (const k of Object.keys(F.pos)) F.pos[k].i.checked = !!c.pos[k];
-      F.ability.set(c.ability); F.potential.set(c.potential); F.scout.set(c.scoutRating); F.bestRole.set(c.bestRole || [0, 100]); F.roles.forEach((r, i) => r.set((c.roles && c.roles[i]) || [0, 100]));
+      F.ability.set(c.ability); F.potential.set(c.potential); F.minus2.i.checked = c.negativePotential.minus2; F.minus1.i.checked = c.negativePotential.minus1; F.scout.set(c.scoutRating); F.bestRole.set(c.bestRole || [0, 100]); F.roles.forEach((r, i) => r.set((c.roles && c.roles[i]) || [0, 100]));
       F.homeRep.set(c.homeRep); F.currentRep.set(c.currentRep); F.worldRep.set(c.worldRep); F.clubRep.set(c.clubRep);
       F.contract.value = c.contract; F.bosman.i.checked = c.bosman; F.notArranged.i.checked = c.notTransferArranged;
       F.nonPromo.i.checked = c.nonPromotion.on; F.nonPromoA.i.checked = c.nonPromotion.active;
@@ -376,7 +379,7 @@
     openDialog('Player Search', F.root, [
       { label: 'OK', def: true, value: 'ok', onClick: () => { state.criteria = F.read(); } },
       { label: 'Cancel', value: 'cancel' },
-      { label: 'Reset', keepOpen: true, onClick: () => { F.write(S.defaultCriteria()); } },
+      { label: 'Clear', keepOpen: true, title: 'Remove all the filters', onClick: () => { state.criteria = S.defaultCriteria(); F.write(state.criteria); } },
     ], { width: 700, onClose: (rv) => { if (rv === 'ok') runPlayerSearch(); } });
   }
 
@@ -775,6 +778,7 @@
   let criteriaNames = null;
   function keepCriteria(db) {
     const c = state.criteria, old = criteriaNames;
+    if (db.kind !== 'database') c.negativePotential = { minus2: false, minus1: false };
     const names = { nations: db.nations.map((n) => n.Name), divisions: db.divisions.map((d) => d.Name) };
     if (old) for (const [key, list] of [['nation', 'nations'], ['based', 'nations'], ['division', 'divisions']]) {
       if (c[key] >= 0) c[key] = names[list].indexOf(old[list][c[key]]);
