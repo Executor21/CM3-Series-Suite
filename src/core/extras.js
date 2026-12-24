@@ -10,7 +10,7 @@
 'use strict';
 const F = require('./format');
 const E = require('./edit');
-const cm = require('./cmfunctions');
+const cm = require('../../lib/cm0102-core/dist/src/scout/cmfunctions');
 
 const dv = (u8) => new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
 const note = (db, key) => { (db.xchanged || (db.xchanged = new Set())).add(key); };
@@ -262,7 +262,7 @@ function setStaffField(db, s, key, value) {
 
 /** Sets the date of birth of a person (r = {day, year, leap} as E.dayFor gives it); YearOfBirth holds the age on the date of the game, as the game keeps it */
 function setBirth(db, s, r) {
-  const cm = require('./cmfunctions');
+  const cm = require('../../lib/cm0102-core/dist/src/scout/cmfunctions');
   if (!r || (s.DateOfBirth.day === r.day && s.DateOfBirth.year === r.year)) return false;
   const b = db.container.read('staff.dat'), f = F.COMPILED.staff.find((x) => x.name === 'DateOfBirth'), at = s.index * F.SIZES.staff + f.offset;
   const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
@@ -275,7 +275,7 @@ function setBirth(db, s, r) {
 }
 /** Sets the age on the date of the game: the same day and month of birth, the year moved */
 function setAge(db, s, age) {
-  const cm = require('./cmfunctions');
+  const cm = require('../../lib/cm0102-core/dist/src/scout/cmfunctions');
   age = clampInt(age, 14, 80);
   const g = db.gameDate;
   if (cm.cmAge(g, s.DateOfBirth) === age) return false;

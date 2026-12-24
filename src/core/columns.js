@@ -1,17 +1,17 @@
 /* Column model - mirrors TListContents.GetColumnText / GetColumnInteger / CompareNodes of SearchUnit.pas */
 'use strict';
-const baseDefs = require('./columnDefs');
-const RR = require('./roleRating');
+const baseDefs = require('../../lib/cm0102-core/dist/src/scout/columnDefs');
+const RR = require('../../lib/cm0102-core/dist/src/scout/roleRating');
 /** Extra column(s) added after the original 76: Best Role Rating (sort tag 4 = role rating, descending) */
 const BEST_ROLE = baseDefs.length;
-const IM = require('./inmatch');
+const IM = require('../../lib/cm0102-core/dist/src/scout/inmatch');
 /** 4.2: one column per attribute that has an in-match value of its own (sort tag 5 = in-match value, descending) */
 const IM_BASE = baseDefs.length + 1;
 // the in-match columns are a CM 01/02 model: not in CM3 Series Suite
 const defs = [...baseDefs, ['Best Role Rating', 4, 125]];
 const IM_FIELD = (col) => (col >= IM_BASE && col < IM_BASE + IM.FIELDS.length ? IM.FIELDS[col - IM_BASE] : null);
-const F = require('./cmfunctions');
-const S = require('./scout');
+const F = require('../../lib/cm0102-core/dist/src/scout/cmfunctions');
+const S = require('../../lib/cm0102-core/dist/src/scout/scout');
 
 const NAME = 41, NATION = 43, CLUB = 11, POSITION = 51, ABILITY = 0, POT_ABILITY = 53, AGE = 3, VALUE = 71,
   SCOUT = 59, DOB = 20;

@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const RR = require('../src/core/roleRating');
+const RR = require('../lib/cm0102-core/dist/src/scout/roleRating');
 
 // Attribute values in the order of RR.ATTRS (48 attributes), plus feet, positions and sides.
 const PLAYERS = {
@@ -69,7 +69,7 @@ test('attribute decryption: outfield Handling uses CA/10', () => {
 });
 
 test('search by role rating range', () => {
-  const S = require('../src/core/search');
+  const S = require('../lib/cm0102-core/dist/src/scout/search');
   RR.setSettings(null);
   const st = staffOf(PLAYERS.Rudzki);
   const c = S.defaultCriteria();
@@ -98,7 +98,7 @@ test('attribute decryption equals the game formula (cm0102.exe 0x544380) for eve
 });
 
 test('Midfielder role (4.0.3): central midfielders only, searchable', () => {
-  const S = require('../src/core/search');
+  const S = require('../lib/cm0102-core/dist/src/scout/search');
   RR.setSettings(null);
   assert.deepEqual(RR.ROLES[4], ['M', 'Midfielder', 'Midfielder']);
   const w = RR.DEFAULT_WEIGHTS.M; assert.equal(w.length, 50);

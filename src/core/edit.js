@@ -28,7 +28,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, Math.round(Number(v) || 0)));
 function dayFor(d, m, y) {
   const leap = y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0) ? 1 : 0;
   const want = `${d}.${m}.${y}`;
-  const cm = require('./cmfunctions');
+  const cm = require('../../lib/cm0102-core/dist/src/scout/cmfunctions');
   for (let day = 0; day < 367; day++) if (cm.cmDateToString({ day, year: y, leap }) === want) return { day, year: y, leap };
   return null;
 }
@@ -133,7 +133,7 @@ function build(db) {
 }
 /** The day after a date of the game (the form {day, year, leap}), or null */
 function nextDay(d) {
-  const cm = require('./cmfunctions');
+  const cm = require('../../lib/cm0102-core/dist/src/scout/cmfunctions');
   const next = { day: d.day + 1, year: d.year, leap: d.leap };
   const [d1, m1] = cm.cmDateToString(d).split('.').map(Number), [d2, m2] = cm.cmDateToString(next).split('.').map(Number);
   if (m1 === 12 && d1 === 31 && !(m2 === 12 && d2 === 31)) return dayFor(1, 1, d.year + 1);   // the New Year: the day numbers start again

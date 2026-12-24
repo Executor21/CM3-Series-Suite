@@ -181,6 +181,7 @@ const DEPENDENT = ['Anticipation', 'Crossing', 'Decisions', 'Dribbling', 'Finish
   'Marking', 'Movement', 'OneOnOnes', 'Passing', 'Penalties', 'Positioning', 'Reflexes', 'Tackling', 'ThrowIns', 'Vision'];
 /** the fields stored relative to the ability, in the order of p.raw (98/99 adds Flair) */
 const RELATIVE = DEPENDENT;
+require('../../lib/cm0102-core/dist/src/scout/inmatch').setRelative(RELATIVE);
 const relativeOf = (game) => (game && game.flairRelative ? [...DEPENDENT, 'Flair'] : DEPENDENT);
 const GK_SCALED = new Set(['Crossing', 'Dribbling', 'Finishing', 'Marking', 'Movement', 'Vision']);
 const KEEPER_SCALED = new Set(['Handling', 'Reflexes']);

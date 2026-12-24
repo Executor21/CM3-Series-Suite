@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.2 (2026-12-24)
+- **Shared library.** The Scout code that this suite and CM Scout carried twice now comes from cm0102-core 1.1 (`lib/cm0102-core`). No change for you: the same columns, ratings and files as 2.1 (checked on the three saves of 98/99, 99/00 and 00/01, every cell identical).
+
 ## 2.1 (2026-12-23)
 - **Fix:** a player with a random potential ability (-1 or -2) was shown as 65535 or 65534 in Scout and the Save Game Editor. It is now shown as -1 or -2, and a save you do not change there is written back unchanged.
 
