@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4
+- **Scout, fix:** Player Search found no player with a random potential ability (-1 or -2) when a database was open. The Potential Ability boxes now go from -2 to 200.
+- **Scout, fix:** dates in January and February of leap years were shown one day early; the nations and the division of the search are found again by name in another file; Cancel in the search window forgets what was typed.
+- **Save Game Editor, fix:** after a new current ability every attribute you did not touch stays as shown, also in the game (before, the game showed other numbers).
+- **Fix (99/00, 00/01):** contracts are read also when the save holds squad status offers before them.
+- **Patcher, fix:** the saved list of exe changes holds every byte, so it can be used as a patch file (long ranges were cut after 24 bytes).
+- About shows the real version. Built on cm0102-core 1.4.
+
 ## 2.3
 - No change for users: built on cm0102-core 1.3 (shared library; the code this app uses from it is unchanged). Checked: every cell of every column and every saved byte are the same as in 2.2.
 

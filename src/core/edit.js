@@ -5,7 +5,7 @@
  */
 'use strict';
 const F = require('./format');
-const { COMPILED, SIZES, ratingFromRaw, rawForRating, relativeOf, NP_RELATIVE } = F;
+const { COMPILED, SIZES, ratingFromRaw, rawForRating, shownRating, relativeOf, NP_RELATIVE } = F;
 
 const FIELD = {};
 for (const [rec, list] of Object.entries(COMPILED)) { FIELD[rec] = {}; for (const f of list) FIELD[rec][f.name] = f; }
@@ -67,8 +67,9 @@ function build(db) {
     // for all of them when the current ability (their base) was changed, so every shown number stays as it is
     rel.forEach((k, j) => {
       if (p[k] === o[k] && !caChanged && p.Goalkeeper === o.Goalkeeper) return;
-      const raw = (p[k] === o[k]) ? (p.raw[j] & 0xff) : rawForRating(k, p[k], p);
-      setField(player, 'player', i, k, raw);
+      // the byte that is there stays when it still gives the number shown
+      if (p[k] === o[k] && shownRating(k, p.raw[j], p) === p[k]) return;
+      setField(player, 'player', i, k, rawForRating(k, p[k], p));
       changed = true;
     });
     for (const k of PLAYER_ABS) if (!rel.includes(k) && p[k] !== o[k]) { setField(player, 'player', i, k, p[k]); changed = true; }
@@ -86,8 +87,9 @@ function build(db) {
       const relative = n.rawRel && NP_RELATIVE.includes(k);
       if (relative) {
         if (n[k] === o[k] && n.CurrentAbility === o.CurrentAbility) continue;
-        const raw = n[k] === o[k] ? n.rawRel[k] : rawForRating(k, n[k], { Goalkeeper: 1, CurrentAbility: n.CurrentAbility });
-        setField(np, 'nonplayer', i, k, raw); changed = true;
+        const base = { Goalkeeper: 1, CurrentAbility: n.CurrentAbility };
+        if (n[k] === o[k] && shownRating(k, n.rawRel[k], base) === n[k]) continue;
+        setField(np, 'nonplayer', i, k, rawForRating(k, n[k], base)); changed = true;
       } else if (n[k] !== o[k]) { setField(np, 'nonplayer', i, k, n[k]); changed = true; }
     }
     if (changed) out.nonPlayers++;

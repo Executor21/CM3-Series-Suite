@@ -73,10 +73,14 @@ function diff(a, b, gap = 4, limit = 2000) {
   };
 }
 
-/** the report as text, in a form that can be pasted into a patch file ("offset old new") when each range is short */
-function report(d) {
-  const L = [`${d.ranges.length} changed ranges, ${d.bytes} bytes changed${d.truncated ? ' (list cut)' : ''}${d.sizeDiffers ? ', the file sizes differ' : ''}`];
-  for (const r of d.ranges) L.push(`${r.off.toString(16).toUpperCase().padStart(8, '0')} ${r.old.replace(/ /g, '')} ${r.now.replace(/ /g, '')}`.replace(/…/g, ''));
+/** the report of diff(a, b) as text, in the form of a patch file ("offset old new"): every changed byte is in it, long ranges in lines of 64 bytes */
+function report(d, a, b) {
+  const hex = (u, s, e) => Array.from(u.subarray(s, e), (x) => x.toString(16).padStart(2, '0')).join('');
+  const L = [`; ${d.ranges.length} changed ranges, ${d.bytes} bytes changed${d.truncated ? ' (list cut)' : ''}${d.sizeDiffers ? ', the file sizes differ' : ''}`];
+  for (const r of d.ranges) for (let s = r.off, end = r.off + r.len; s < end; s += 64) {
+    const e = Math.min(end, s + 64);
+    L.push(`${s.toString(16).toUpperCase().padStart(8, '0')} ${hex(a, s, e)} ${hex(b, s, e)}`);
+  }
   return L.join('\r\n') + '\r\n';
 }
 

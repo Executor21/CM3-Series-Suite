@@ -38,3 +38,31 @@ for (const g of ['98-99', '99-00', '00-01']) {
     assert.deepEqual(c0.toBytes(), new Uint8Array(fs.readFileSync(path.join(dir, g, g + '.sav'))));
   });
 }
+
+const F = require('../src/core/format');
+for (const g of ['98-99', '99-00', '00-01']) {
+  test(`${g}: a new current ability keeps every shown attribute`, { skip: !dir }, async () => {
+    const bytes = new Uint8Array(fs.readFileSync(path.join(dir, g, g + '.sav')));
+    const db = await CM.loadDatabase(bytes, { yieldUI: false });
+    CM.edit.snapshot(db);
+    const i = db.players.findIndex((p) => p.CurrentAbility > 120 && p.Goalkeeper < 10), fields = F.playerConvert ? db.players[i].rawFields : [];
+    const p = db.players[i], shown = fields.map((k) => p[k]);
+    p.CurrentAbility = 100;
+    const back = await CM.loadDatabase(CM.edit.build(db).bytes, { yieldUI: false });
+    assert.equal(back.players[i].CurrentAbility, 100);
+    assert.deepEqual(fields.map((k) => back.players[i][k]), shown);
+    assert.deepEqual([...back.players[i + 1].raw], [...db.players[i + 1].raw]);
+  });
+}
+
+test('the contracts are found after a list of squad status offers (99/00, 00/01)', { skip: !dir }, () => {
+  for (const [g, id] of [['99-00', 'cm9900'], ['00-01', 'cm0001']]) {
+    const c = new CM.core.SaveContainer(new Uint8Array(fs.readFileSync(path.join(dir, g, g + '.sav')))).read('contract.dat');
+    const game = Object.values(F.GAMES).find((x) => x.id === id), plain = F.readContracts(game, c);
+    assert.ok(plain.length > 1000);
+    const more = new Uint8Array(c.length + 63); more[0] = 3; for (let i = 4; i < 67; i++) more[i] = i * 37; more.set(c.subarray(4), 67);
+    const got = F.readContracts(game, more);
+    assert.equal(got.length, plain.length);
+    assert.deepEqual([got[5].ID, got[5].Wage, got[5]._offset], [plain[5].ID, plain[5].Wage, plain[5]._offset + 63]);
+  }
+});

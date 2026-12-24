@@ -207,6 +207,8 @@ function playerConvert(p, game) {
     p[k] = ratingFromRaw(p[k], a);
   }
 }
+/** The rating that a stored byte shows for a player */
+function shownRating(k, raw, p) { return ratingFromRaw(raw, isScaled(k, p.Goalkeeper) ? p.CurrentAbility / 10 : p.CurrentAbility); }
 /** The stored byte that makes the game show `rating` for a player (the nearest one) */
 function rawForRating(k, rating, p) {
   const a = isScaled(k, p.Goalkeeper) ? p.CurrentAbility / 10 : p.CurrentAbility;
@@ -266,11 +268,34 @@ function findGameDate(g) {
   return null;
 }
 
+/** Where the contracts of 99/00 and 00/01 start: after the list of the squad status offers ([count] then records), -1 = not found. The list is empty in
+ *  every saved game we have; the size of its record is 21 bytes in CM 01/02, so other sizes are tried too, and the contracts found there must make sense. */
+function afterOffers(v, size) {
+  const len = v.byteLength, offers = len >= 8 ? v.getUint32(0, true) : 0;
+  if (!offers) return len >= 8 ? 4 : -1;
+  if (offers > 100000) return -1;
+  const fits = (at) => {
+    if (at + 4 > len) return false;
+    const count = v.getUint32(at, true); at += 4;
+    if (!count || count > 100000 || at + count * size > len) return false;
+    for (const j of new Set([0, 1, count >> 1, count - 1])) {
+      if (j >= count) continue;
+      const b = at + j * size, started = v.getUint16(b + 39, true), expires = v.getUint16(b + 47, true);
+      if (v.getInt32(b, true) < 0 || v.getInt32(b, true) > 200000 || v.getInt32(b + 4, true) < -1 || v.getInt32(b + 4, true) > 20000 || v.getInt32(b + 12, true) < 0) return false;
+      if (started > 2200 || expires < 1950 || expires > 2200) return false;
+    }
+    return true;
+  };
+  for (const n of [21, ...Array.from({ length: 77 }, (_, i) => i + 4)]) if (fits(4 + offers * n)) return 4 + offers * n;
+  return -1;
+}
+
 /** The contracts: [count] then records (98/99); [offers count, offers...] [count] then records (99/00, 00/01) */
 function readContracts(game, u8) {
   const v = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), size = game.contractSize;
-  let at = 0;
-  if (game.id !== 'cm9899') { if (v.getUint32(0, true) !== 0) return []; at = 4; }
+  const at0 = game.id === 'cm9899' ? 0 : afterOffers(v, size);
+  if (at0 < 0) return [];
+  let at = at0;
   const count = v.getUint32(at, true); at += 4;
   if (count > 100000 || at + count * size > u8.length) return [];
   const list = [];
@@ -437,6 +462,6 @@ async function loadDatabase(input, cb = {}) {
 const newGameDate = (year) => ({ day: 194, year, leap: 0 });
 
 module.exports = {
-  GAMES, detectGame, loadDatabase, readRows, readContracts, findGameDate, SCHEMAS, COMPILED, SIZES, playerConvert, rawForRating,
+  GAMES, detectGame, loadDatabase, readRows, readContracts, findGameDate, SCHEMAS, COMPILED, SIZES, playerConvert, rawForRating, shownRating,
   ratingFromRaw, isScaled, NP_RELATIVE, decodeCString, encodeWindows1252, newGameDate, core, RELATIVE, relativeOf,
 };

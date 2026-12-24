@@ -28,3 +28,10 @@ test('diff finds the changed ranges', () => {
   assert.deepStrictEqual(d.ranges.map((r) => [r.off, r.len]), [[10, 3], [50, 1]]);
   assert.strictEqual(d.bytes, 4);
 });
+
+test('the report holds every changed byte and can be used as a patch file', () => {
+  const a = new Uint8Array(400), b = Uint8Array.from(a); for (let i = 50; i < 200; i++) b[i] = 1 + (i % 200); b[300] = 7;
+  const text = P.report(P.diff(a, b), a, b), back = P.parse(text);
+  assert.deepStrictEqual(back.problems, []);
+  assert.deepStrictEqual(Buffer.from(P.apply(a, back.edits).buf), Buffer.from(b));
+});

@@ -417,7 +417,7 @@ ipcMain.handle('patch:scan', async (e, exe, save) => {
       ref = new Uint8Array(core.build(base.buf, sel).buf); explained = true;
     } catch (err) { ref = base.buf; }
     const d = patchfile.diff(ref, cur);
-    const text = patchfile.report(d);
+    const text = patchfile.report(d, ref, cur);
     let saved = null;
     if (save) {
       const r = process.env.CM3SUITE_TEST_PICK ? { canceled: false, filePath: process.env.CM3SUITE_TEST_PICK + '.report.txt' } : await dialog.showSaveDialog(winOf(e), { title: 'Save The List Of Changes', defaultPath: path.join(path.dirname(exe), 'exe-changes.txt'), filters: [{ name: 'Text', extensions: ['txt'] }] });
