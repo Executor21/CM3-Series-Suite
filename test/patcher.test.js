@@ -81,6 +81,19 @@ test('tactics: 01/02 -> 99/00 -> 01/02 and the structure of a real 99/00 tactic'
   assert.ok(tct.convert(Buffer.alloc(10), '9900').error);
 });
 
+test('tactics: a file saved by 98/99 has no end marker and is converted like the others', () => {
+  const tct = require('../src/patcher-core/tct');
+  const whole = Buffer.alloc(1432); for (let i = 4; i < 1428; i++) whole[i] = i * 7 & 0xff;
+  whole.writeUInt32LE(tct.V5C, 0); Buffer.from([0xf2, 0xff, 0xff, 0xf2]).copy(whole, 1428);
+  const short = whole.subarray(0, 1428);
+  const to99 = tct.convert(short, '9900');
+  assert.ok(to99.buf.equals(whole) && !to99.same);
+  assert.ok(tct.convert(short, '9899').same && tct.convert(short, '9899').buf.equals(short));
+  assert.ok(tct.convert(short, '0102').buf.equals(tct.convert(whole, '0102').buf));
+  assert.strictEqual(tct.convert(short, '0102').buf.length, 1476);
+  assert.ok(tct.convert(whole.subarray(0, 1427), '0102').error);
+});
+
 // ---- Close With The X Button
 {
   const test2 = require('node:test'), assert2 = require('node:assert/strict'), fs2 = require('node:fs'), path2 = require('node:path');

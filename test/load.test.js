@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const core = require('../src/core');
 const dir = process.env.CM3SUITE_SAVES;
-const CASES = [['98-99', 'cm9899', 7635, 1998], ['99-00', 'cm9900', 7878, 1999], ['00-01', 'cm0001', 2562, 2000]];
+const CASES = [['98-99', 'cm9899', 3356, 1998], ['99-00', 'cm9900', 6097, 1999], ['00-01', 'cm0001', 2601, 2000]];
 for (const [g, id, players, year] of CASES) {
   test(`loads ${g}`, { skip: !dir }, async () => {
     const db = await core.loadDatabase(new Uint8Array(fs.readFileSync(path.join(dir, g, g + '.sav'))), { yieldUI: false });

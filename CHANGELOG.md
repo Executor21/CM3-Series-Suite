@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.7
+- **Fix, Convert Tactics:** tactics saved by Championship Manager 98/99 itself were refused as not valid. Its files are 4 bytes shorter (they have no end marker); now they are converted for 99/00, 00/01 and 01/02 like the others.
+
 ## 2.6
 - **Every list opens whole, with a scroll bar.** Save Editor: the list shows everybody it found (it stopped at 600). It still starts empty, until you choose a country or a club or type a name.
 - Patcher, Scan For Changes: the message shows all the changed places (it stopped at 25).
