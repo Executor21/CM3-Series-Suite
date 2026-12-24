@@ -423,7 +423,7 @@ ipcMain.handle('patch:scan', async (e, exe, save) => {
       const r = process.env.CM3SUITE_TEST_PICK ? { canceled: false, filePath: process.env.CM3SUITE_TEST_PICK + '.report.txt' } : await dialog.showSaveDialog(winOf(e), { title: 'Save The List Of Changes', defaultPath: path.join(path.dirname(exe), 'exe-changes.txt'), filters: [{ name: 'Text', extensions: ['txt'] }] });
       if (!r.canceled && r.filePath) { fs.writeFileSync(r.filePath, text); saved = r.filePath; }
     }
-    return { ok: true, original: false, explained, ranges: d.ranges.slice(0, 40), nRanges: d.ranges.length, bytes: d.bytes, sizeDiffers: d.sizeDiffers, saved, text: undefined };
+    return { ok: true, original: false, explained, ranges: d.ranges, nRanges: d.ranges.length, bytes: d.bytes, sizeDiffers: d.sizeDiffers, saved, text: undefined };
   } catch (err) { return { ok: false, message: friendly(err) }; }
 });
 

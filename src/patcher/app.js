@@ -11,7 +11,7 @@ const T = {
     pfAskApply: 'Apply %n?', pfAskUndo: 'Take out %n?', pfCounts: '%t changes in the file: %c can be written, %a are already in the exe.', pfCountsUndo: '%t changes in the file: %c can be taken out, %a are already back to the old bytes.',
     pfWrong: '%w do not fit this exe: other bytes are there than the file expects. Nothing can be written.', pfProblems: 'Lines that could not be read: %p (the first ones: %l)', pfDoneA: 'The patch file was applied: %c changes written.', pfDoneU: 'The patch file was taken out: %c changes written back.', pfNothing: 'Nothing to do: the exe is already like that.',
     pfAt: 'at', pfLine: 'line',
-    scanTitle: 'Changes In The Exe', scanOriginal: 'This exe is the untouched original: no changes.', scanNone: 'The exe is the original plus the changes of this tool: nothing else was changed.', scanSome: 'Changed places: %r (%b bytes changed) that this tool did not make:', scanSomeAll: 'Places that differ from the original: %r (%b bytes):', scanMore: '… and %m more. Save the list to see all of them.', scanSave: 'Save The List…', scanSaved: 'Saved to: ',
+    scanTitle: 'Changes In The Exe', scanOriginal: 'This exe is the untouched original: no changes.', scanNone: 'The exe is the original plus the changes of this tool: nothing else was changed.', scanSome: 'Changed places: %r (%b bytes changed) that this tool did not make:', scanSomeAll: 'Places that differ from the original: %r (%b bytes):', scanSave: 'Save The List…', scanSaved: 'Saved to: ',
     tctTitle: 'Tactics Converter', tctDesc: 'Makes a tactic (.tct) saved in Championship Manager 01/02 loadable in an older game. The positions, instructions and pitch coordinates stay; the per-player settings the older games do not have are dropped. The files are written to a new folder next to them, the originals are not changed.', tctFor: 'Convert For', tctBtn: 'Convert Tactics…',
     tctDone: 'Converted: %d', tctSame: 'Already in this format: %d', tctBad: 'Not a tactic of this kind: %d', tctOut: 'Written to: ',
     gameExe: 'Game Exe', open: 'Open…', patches: 'Patches', apply: 'Apply', restore: 'Restore Original', notes: 'Notes',
@@ -64,7 +64,7 @@ const T = {
     pfAskApply: 'Εφαρμογή του %n;', pfAskUndo: 'Αφαίρεση του %n;', pfCounts: '%t αλλαγές στο αρχείο: %c μπορούν να γραφτούν, %a υπάρχουν ήδη στο exe.', pfCountsUndo: '%t αλλαγές στο αρχείο: %c μπορούν να αφαιρεθούν, %a είναι ήδη στα παλιά bytes.',
     pfWrong: '%w δεν ταιριάζουν σε αυτό το exe: υπάρχουν άλλα bytes από αυτά που περιμένει το αρχείο. Δεν γράφεται τίποτα.', pfProblems: 'Γραμμές που δεν διαβάστηκαν: %p (οι πρώτες: %l)', pfDoneA: 'Το αρχείο patch εφαρμόστηκε: γράφτηκαν %c αλλαγές.', pfDoneU: 'Το αρχείο patch αφαιρέθηκε: γράφτηκαν πίσω %c αλλαγές.', pfNothing: 'Δεν υπάρχει τίποτα να γίνει: το exe είναι ήδη έτσι.',
     pfAt: 'στο', pfLine: 'γραμμή',
-    scanTitle: 'Αλλαγές Στο Exe', scanOriginal: 'Αυτό το exe είναι το αρχικό, χωρίς αλλαγές.', scanNone: 'Το exe είναι το αρχικό συν τις αλλαγές αυτού του εργαλείου: τίποτα άλλο δεν άλλαξε.', scanSome: '%r αλλαγές (%b bytes) που δεν έκανε αυτό το εργαλείο:', scanSomeAll: '%r διαφορές (%b bytes) από το αρχικό:', scanMore: '… και άλλες %m. Αποθήκευσε τη λίστα για να τις δεις όλες.', scanSave: 'Αποθήκευση Λίστας…', scanSaved: 'Αποθηκεύτηκε στο: ',
+    scanTitle: 'Αλλαγές Στο Exe', scanOriginal: 'Αυτό το exe είναι το αρχικό, χωρίς αλλαγές.', scanNone: 'Το exe είναι το αρχικό συν τις αλλαγές αυτού του εργαλείου: τίποτα άλλο δεν άλλαξε.', scanSome: '%r αλλαγές (%b bytes) που δεν έκανε αυτό το εργαλείο:', scanSomeAll: '%r διαφορές (%b bytes) από το αρχικό:', scanSave: 'Αποθήκευση Λίστας…', scanSaved: 'Αποθηκεύτηκε στο: ',
     tctTitle: 'Μετατροπή Τακτικών', tctDesc: 'Κάνει μια τακτική (.tct) από το Championship Manager 01/02 να ανοίγει σε παλιότερο παιχνίδι. Μένουν οι θέσεις, οι οδηγίες και οι συντεταγμένες στο γήπεδο· χάνονται οι ρυθμίσεις ανά παίκτη που δεν έχουν τα παλιά παιχνίδια. Τα αρχεία γράφονται σε νέο φάκελο δίπλα τους, τα αρχικά δεν αλλάζουν.', tctFor: 'Μετατροπή Για', tctBtn: 'Μετατροπή Τακτικών…',
     tctDone: 'Μετατράπηκαν: %d', tctSame: 'Ήδη σε αυτή τη μορφή: %d', tctBad: 'Δεν είναι τακτική αυτού του τύπου: %d', tctOut: 'Γράφτηκαν στο: ',
     gameExe: 'Exe Παιχνιδιού', open: 'Άνοιγμα…', patches: 'Patches', apply: 'Εφαρμογή', restore: 'Επαναφορά Αρχικού', notes: 'Σημειώσεις',
@@ -359,8 +359,7 @@ async function scanChanges(save) {
   else if (!r.nRanges) msg = t('scanNone');
   else {
     msg = t(r.explained ? 'scanSome' : 'scanSomeAll').replace('%r', r.nRanges).replace('%b', r.bytes);
-    detail = r.ranges.slice(0, 25).map((x) => x.off.toString(16).toUpperCase().padStart(8, '0') + '  ' + x.old + '  ->  ' + x.now).join('\n');
-    if (r.nRanges > 25) detail += '\n' + t('scanMore').replace('%m', r.nRanges - 25);
+    detail = r.ranges.map((x) => x.off.toString(16).toUpperCase().padStart(8, '0') + '  ' + x.old + '  ->  ' + x.now).join('\n');
   }
   if (r.saved) detail = t('scanSaved') + r.saved + (detail ? '\n\n' + detail : '');
   const b = await box(msg, detail, r.nRanges && !r.saved ? [t('ok'), t('scanSave')] : [t('ok')], 'info');

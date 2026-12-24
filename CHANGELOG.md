@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6
+- **Every list opens whole, with a scroll bar.** Save Editor: the list shows everybody it found (it stopped at 600). It still starts empty, until you choose a country or a club or type a name.
+- Patcher, Scan For Changes: the message shows all the changed places (it stopped at 25).
+- Built on cm0102-core 1.6.
+
 ## 2.5
 - **Scout, Show Negative PA:** two boxes, -2 and -1, choose the players with a random potential ability in Player Search; tick one or both. They are there only when a database is open: in a saved game the game has already given every player his number. The Potential Ability boxes go from 0 to 200 again.
   - Ticked with the range at 0 - 200: only these players. Ticked with another range (e.g. 150 - 200): the players of the range and these. Nothing ticked: a changed range leaves them out.

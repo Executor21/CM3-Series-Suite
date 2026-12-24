@@ -66,7 +66,7 @@ window.I18N.add({
   'The written file does not read back the same.': 'Το αρχείο που γράφτηκε δεν διαβάζεται ίδιο.', 'OK': 'OK',
   'CM3 Series Suite - Save Editor': 'CM3 Series Suite - Save Editor',
 }, [
-  [/^(\d+) Changed$/i, (n) => `${n} Αλλαγές`], [/^Save \((\d+)\)$/i, (n) => `Αποθήκευση (${n})`], [/^(\d+) found( \(first 600 shown, refine the search\))?$/i, (n, m) => `${n} βρέθηκαν` + (m ? ' (εμφανίζονται οι πρώτοι 600, στένεψε την αναζήτηση)' : '')],
+  [/^(\d+) Changed$/i, (n) => `${n} Αλλαγές`], [/^Save \((\d+)\)$/i, (n) => `Αποθήκευση (${n})`], [/^(\d+) found$/i, (n) => `${n} βρέθηκαν`],
   [/^= ([\d.,\s]+) per month in the game$/i, (n) => `= ${n} τον μήνα στο παιχνίδι`], [/^Squad \((\d+)\)$/i, (n) => `Ομάδα (${n})`], [/^(.+) · Age (\d+)$/, (a, n) => `${a} · Ηλικία ${n}`],
   [/^(.+)\s+\(age (\d+)\)$/, (a, n) => `${a}  (ηλικία ${n})`], [/^(\d+) nations are in the EU now\.$/i, (n) => `${n} έθνη είναι τώρα στην ΕΕ.`],
   [/^(\d+) contracts terminated\.$/i, (n) => `${n} συμβόλαια έληξαν.`], [/^(\d+) of (\d+) people changed\.$/i, (a, b) => `Άλλαξαν ${a} από ${b} άτομα.`],

@@ -13,9 +13,9 @@ body { display:flex; flex-direction:column; }
 aside { width:300px; border-right:1px solid var(--line); display:flex; flex-direction:column; padding:8px; gap:6px; }
 .modes { display:flex; gap:14px; }
 #list { flex:1; overflow:auto; border:1px solid var(--line); background:var(--input); outline:none; }
-#list div { padding:2px 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:default; height:20px; }
-#list div.sel { background:var(--sel); }
-#list div.chg { font-weight:600; color:var(--hi); }
+#list .row { padding:2px 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:default; height:20px; }
+#list .row.sel { background:var(--sel); }
+#list .row.chg { font-weight:600; color:var(--hi); }
 .searchRow { display:flex; gap:4px; } .searchRow input { flex:1; }
 input[type=text], input[type=number], select { font:13px var(--font); padding:3px 5px; background:var(--input); color:var(--text); border:1px solid var(--btnLine); border-radius:2px; }
 input[type=number] { width:76px; } input.wide { width:130px; }

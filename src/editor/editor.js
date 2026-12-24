@@ -588,7 +588,7 @@
   function renderList(keepScroll) {
     const db = state.db; if (!db) return;
     const list = $('list'), top = list.scrollTop;
-    list.textContent = '';
+    list.replaceChildren();
     if (!wanted()) {
       state.rows = [];
       list.append(el('div', { class: 'empty', text: 'The list is empty. Choose a country or a club above, or type a name.' }));
@@ -599,14 +599,16 @@
       state.rows = sourceRows();
       state.rows.sort((a, b) => textOf(a).localeCompare(textOf(b)));
     }
-    const shown = state.rows.slice(0, 600);
-    for (const x of shown) {
-      const d = el('div', { class: (x === state.sel ? 'sel ' : '') + (isChanged(x, state.mode === 'clubs' ? 'clubs' : 'staff') && !isRefRow() ? 'chg' : ''), text: lineOf(x) });
+    const body = el('div', { class: 'rows' });
+    list.append(body);
+    const all = longList(body, { total: state.rows.length, scroller: list, row: (i) => {
+      const x = state.rows[i], d = el('div', { class: 'row ' + (x === state.sel ? 'sel ' : '') + (isChanged(x, state.mode === 'clubs' ? 'clubs' : 'staff') && !isRefRow() ? 'chg' : ''), text: lineOf(x) });
       d.addEventListener('click', () => { state.sel = x; renderList(true); show(); });
-      list.append(d);
-    }
+      return d;
+    } });
+    all.refresh();
     list.scrollTop = keepScroll ? top : 0;
-    $('count').textContent = `${state.rows.length} found` + (state.rows.length > 600 ? ' (first 600 shown, refine the search)' : '');
+    $('count').textContent = `${state.rows.length} found`;
   }
   function fillNations() {
     const sel = $('fNation'), db = state.db; sel.textContent = '';
