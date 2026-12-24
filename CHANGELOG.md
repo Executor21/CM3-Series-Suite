@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.3
+- No change for users: built on cm0102-core 1.3 (shared library; the code this app uses from it is unchanged). Checked: every cell of every column and every saved byte are the same as in 2.2.
+
 ## 2.2 (2026-12-24)
 - **Shared library.** The Scout code that this suite and CM Scout carried twice now comes from cm0102-core 1.1 (`lib/cm0102-core`). No change for you: the same columns, ratings and files as 2.1 (checked on the three saves of 98/99, 99/00 and 00/01, every cell identical).
 
